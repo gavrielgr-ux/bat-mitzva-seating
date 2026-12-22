@@ -1,0 +1,9 @@
+# Static site, no build. Only needed if the site is hosted on Netlify instead of GitHub Pages.
+[build]
+  publish = "."
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex"

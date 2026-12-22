@@ -1,0 +1,4 @@
+node_modules
+seating-*.json
+seating-*.csv
+*.png

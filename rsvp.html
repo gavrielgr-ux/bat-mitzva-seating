@@ -1,0 +1,47 @@
+<!DOCTYPE html><html dir="rtl" lang="he"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>אישור הגעה</title><meta property="og:title" content="אישור הגעה"><meta property="og:description" content="נשמח לדעת אם תגיעו">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:18px;font:17px/1.6 Arial,sans-serif;color:#302838;background:#f8f7fa}
+main{background:white;border:1px solid #e6e1ea;border-radius:20px;width:min(100%,440px);padding:28px 22px;text-align:center;box-shadow:0 8px 30px #4425540d}
+svg{width:74px}h1{font-size:25px;margin:8px 0 4px;line-height:1.3}p{margin:4px 0}.muted{color:#746c7c}form{display:grid;gap:18px;margin-top:22px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:9px}legend{font-weight:bold;margin:0 auto 10px}
+label.o{border:1.5px solid #e3dee7;border-radius:13px;padding:13px;cursor:pointer;font-weight:bold}label.o input{position:absolute;opacity:0}label.o:has(:checked){border-color:#794d8b;background:#f6effa;color:#693d79}label.o:has(:focus-visible){outline:3px solid #bda0da}
+.step{display:flex;justify-content:center;align-items:center;gap:18px}.step button{width:48px;height:48px;border-radius:50%;border:1px solid #e3dee7;background:white;font-size:24px;color:#794d8b}.step output{font-size:30px;font-weight:bold;min-width:46px}
+textarea{font:inherit;width:100%;border:1px solid #e3dee7;border-radius:12px;padding:11px}
+.go{font:inherit;font-weight:bold;border:0;border-radius:13px;background:#794d8b;color:white;padding:15px;cursor:pointer}button:disabled{opacity:.45}#done{background:#dcf1eb;color:#1f6553;border-radius:13px;padding:13px;margin-top:18px;font-weight:bold}#err{color:#ac394e;font-weight:bold}[hidden]{display:none!important}
+</style>
+<main><svg viewBox="0 0 60 60" id="logo" aria-hidden="true"></svg><div id="load"><p>טוען…</p></div>
+<div id="page" hidden><p id="who"></p><h1 id="title"></h1><p class="muted" id="when"></p><p class="muted" id="where"></p>
+<div id="done" role="status" hidden></div>
+<form id="f"><fieldset><legend>תגיעו לחגוג איתנו?</legend><label class="o"><input type="radio" name="status" value="yes" required>כן, מגיעים</label><label class="o"><input type="radio" name="status" value="maybe">עוד לא יודעים</label><label class="o"><input type="radio" name="status" value="no">לא נוכל להגיע</label></fieldset>
+<div id="many" hidden><b>כמה תהיו?</b><div class="step"><button type="button" id="more" aria-label="עוד אחד">+</button><output id="n"></output><button type="button" id="less" aria-label="אחד פחות">−</button></div></div>
+<textarea id="m" rows="2" maxlength="300" placeholder="הודעה, אלרגיות או בקשות (לא חובה)" aria-label="הודעה"></textarea>
+<button class="go" id="go">שליחה</button><p id="err" role="alert"></p></form></div></main>
+<script type="module">
+import { signIn, watch, write } from './firebase.js';
+import { validId } from './model.js';
+const $ = id => document.getElementById(id), token = location.hash.slice(1), fail = t => { $('load').hidden = false; $('page').hidden = true; $('load').textContent = t; };
+$('logo').innerHTML = Array.from({ length: 8 }, (_, i) => `<ellipse cx="30" cy="16" rx="8" ry="14" transform="rotate(${45 * i} 30 30)" fill="${i % 2 ? '#cda2de' : '#edacc8'}" fill-opacity=".72"/>`).join('') + '<circle cx="30" cy="30" r="8" fill="#fff6e5"/><circle cx="30" cy="30" r="4" fill="#d79d50"/>';
+let n = 1, max = 1, filled = false;
+const show = () => { $('n').textContent = n; $('more').disabled = n >= max; $('less').disabled = n <= 1; $('many').hidden = max < 2 || $('f').elements.status.value !== 'yes'; };
+$('more').onclick = () => { n++; show(); }; $('less').onclick = () => { n--; show(); }; $('f').onchange = show;
+function thanks(status, count) { $('done').hidden = false; $('done').textContent = { yes: 'איזה כיף! נתראה' + (count > 1 ? '. רשמנו ' + count + ' אורחים' : ''), maybe: 'תודה! אפשר לחזור לכאן ולעדכן', no: 'תודה שעדכנתם. נחגוג יחד בהזדמנות אחרת' }[status]; $('go').textContent = 'עדכון התשובה'; }
+$('f').onsubmit = async e => {
+  e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
+  const status = $('f').elements.status.value, count = status === 'yes' ? n : max;
+  // Without a connection the database holds a write back silently, so give up waiting and say so.
+  const late = new Promise((_, no) => setTimeout(no, 12000));
+  try { await Promise.race([write({ [token + '/status']: status, [token + '/count']: count, [token + '/msg']: $('m').value.trim(), [token + '/at']: Date.now() }), late]); thanks(status, count); $('done').scrollIntoView({ block: 'center' }); }
+  catch { $('err').textContent = 'התשובה עדיין לא נשלחה. בדקו את החיבור ונסו שוב.'; }
+  $('go').disabled = false;
+};
+if (!validId(token) || !token.startsWith('rsvp-')) fail('הקישור לא שלם. בקשו מהמזמינים לשלוח אותו שוב.');
+else signIn().then(() => watch(token, v => {
+  if (typeof v?.n !== 'string') return fail('ההזמנה לא נמצאה. בקשו מהמזמינים קישור מעודכן.');
+  $('load').hidden = true; $('page').hidden = false;
+  $('who').textContent = 'שלום ' + v.n + ','; $('title').textContent = v.title ? 'הוזמנתם ל' + v.title : 'הוזמנתם לחגוג איתנו'; $('when').textContent = v.when || ''; $('where').textContent = v.where || '';
+  max = Number.isInteger(v.s) && v.s > 0 ? v.s : 1;
+  if (!filled) { filled = true; n = max; if (['yes', 'no', 'maybe'].includes(v.status)) { $('f').elements.status.value = v.status; if (v.status === 'yes' && v.count) { n = v.count; } $('m').value = v.msg || ''; thanks(v.status, v.count); } }
+  // The organisers may have agreed to more people than were first invited.
+  max = Math.max(max, n && v.status === 'yes' ? v.count || 1 : 1); n = Math.min(n, max); show();
+}, () => fail('לא הצלחנו לטעון את ההזמנה. נסו שוב.'))).catch(() => fail('אין חיבור. נסו לרענן את העמוד.'));
+</script></html>
