@@ -55,7 +55,7 @@ export function fromDb(plan, replies = {}) {
     if (!/^g\d+$/.test(key) || typeof v?.n !== 'string' || !validId(v.rk)) continue;
     const s = int(v.s, 1, MAX_GUESTS, 1), r = replies[v.rk] || {};
     g.push({
-      id, n: text(v.n, 80), s, k: int(v.k, 0, 2, 0), note: text(v.note, 300), t: tables.has(v.t) ? v.t : 0, rk: v.rk,
+      id, n: text(v.n, 80), s, k: int(v.k, 0, 2, 0), note: text(v.note, 300), t: tables.has(v.t) ? v.t : 0, rk: v.rk, p: /^\d+:\d+(,\d+)*$/.test(v.p) && v.p.length < 200 ? v.p : '',
       rs: STATUS.includes(r.status) ? r.status : '', rc: int(r.count, 1, MAX_GUESTS, s), rm: text(r.msg, 300), ra: int(r.at, 0, 1e14, 0)
     });
   }
@@ -71,6 +71,7 @@ export function flatten(state, planId) {
   for (const t of state.t) for (const k of ['n', 'k', 'c', 'x', 'y', 'r']) out[`${planId}/t/t${t.id}/${k}`] = t[k];
   for (const g of state.g) {
     for (const k of ['n', 's', 'k', 'note', 't', 'rk']) out[`${planId}/g/g${g.id}/${k}`] = g[k];
+    if (g.p) out[`${planId}/g/g${g.id}/p`] = g.p;
     // The family's own record: all that their personal link can read.
     const r = g.rk + '/';
     Object.assign(out, { [r + 'n']: g.n, [r + 's']: g.s, [r + 'title']: state.meta.title, [r + 'when']: state.meta.when, [r + 'where']: state.meta.where });
@@ -126,15 +127,31 @@ export function toCsv(state, linkFor) {
   return '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
 }
 
+/** Chairs chosen by hand are kept as "table:chair,chair", so they lapse by themselves when the guest changes table. */
+export const chosenChairs = g => { const [t, list] = (g.p || '').split(':'); return list && +t === g.t ? list.split(',').map(Number) : []; };
+
 /**
- * Who sits on each occupied chair, given the chair centres relative to the table. Names go around the
- * table in order, so a family stays together. Returns one name per chair; people beyond the last chair are left out.
+ * Who sits on each chair, given the chair centres relative to the table: one guest record or null per chair.
+ * Hand-picked chairs come first. Everyone else fills the free chairs in order around the table, so a family
+ * stays together. A chair picked twice (two people editing at once) goes to the first; the other finds a free one.
  */
-export function chairNames(points, guests) {
-  const names = guests.flatMap(g => Array(seats(g)).fill(g.n)), out = Array(points.length).fill('');
+export function seating(points, guests) {
+  const out = Array(points.length).fill(null), rest = [];
+  for (const g of guests) {
+    let left = seats(g);
+    for (const i of chosenChairs(g)) if (left && i < out.length && !out[i]) { out[i] = g; left--; }
+    rest.push(...Array(left).fill(g));
+  }
   const turn = p => (Math.atan2(p[1], p[0]) + 2 * Math.PI) % (2 * Math.PI);
-  points.map((p, i) => [turn(p), i]).slice(0, names.length).sort((a, b) => a[0] - b[0]).forEach(([, i], k) => { out[i] = names[k]; });
+  points.map((p, i) => [turn(p), i]).filter(([, i]) => !out[i]).slice(0, rest.length).sort((a, b) => a[0] - b[0]).forEach(([, i], k) => { out[i] = rest[k]; });
   return out;
+}
+
+/** Fixes an arrangement in place: every guest in it remembers the chairs they are on. */
+export function pin(tableId, arrangement) {
+  const chairs = new Map();
+  arrangement.forEach((g, i) => { if (g) chairs.set(g, [...(chairs.get(g) || []), i]); });
+  for (const [g, list] of chairs) g.p = tableId + ':' + list.join(',');
 }
 
 /** Breaks a name into at most three lines and picks the font size that fits them in a w × h label. */
