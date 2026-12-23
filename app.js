@@ -1,5 +1,5 @@
 import { signIn, watch, watchConnection, write } from './firebase.js';
-import { MAX_GUESTS, META, diff, emptyState, flatten, fromBackup, fromDb, randomId, seats, statusLabel, toCsv, validId } from './model.js';
+import { MAX_GUESTS, META, chairNames, diff, emptyState, fitName, flatten, fromBackup, fromDb, randomId, seats, statusLabel, toCsv, validId } from './model.js';
 
 const $=id=>document.getElementById(id),icons={plus:'M5 12h14M12 5v14',minus:'M5 12h14',search:'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6',info:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M12 11v5M12 7v.3',save:'M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-8h10v8',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',undo:'M8 4L3 9l5 5M4 9h10q7 0 7 6t-7 6',fit:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',people:'M14 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0M2 21v-2q0-4 8-4t8 4v2M17 4q6 4 0 8M19 15q4 1 3 6',check:'M4 12l5 5L20 6',chair:'M6 12V4h12v8M4 10v7h16v-7M4 13h16M6 17v4M18 17v4',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13',close:'M6 6l12 12M18 6L6 18',link:'M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l1-1',edit:'M4 20h4L20 8l-4-4L4 16zM14 6l4 4',msg:'M4 4h16v12H10l-5 4v-4H4z'}
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
@@ -38,7 +38,13 @@ async function create(){let id=randomId('plan');try{await signIn();await write(f
 function resetPositions(){change(()=>{let d=emptyState().t;for(const t of state.t){const b=d[t.id-1];if(b){t.x=b.x;t.y=b.y;clamp(t)}}})}
 function setView(v){view=v;history.replaceState(null,'','#plan='+planId+(v==='sheet'?'&view=sheet':''));render()}
 function toggle(){listing=!listing;render()}
-function zoom(d){if(listing)toggle();level=d?Math.min(3,Math.max(.75,level+d*.25)):1;$('scale').textContent=level*100+'%';$('floor').style.width=$('floor').style.height=level*100+'%'}
+const ZOOMS=[.75,1,1.25,1.5,2,2.5,3,4,5,6,8]
+function zoom(d){if(listing)toggle();let m=$('map'),cx=(m.scrollLeft+m.clientWidth/2)/m.scrollWidth,cy=(m.scrollTop+m.clientHeight/2)/m.scrollHeight
+level=d?ZOOMS[Math.min(ZOOMS.length-1,Math.max(0,ZOOMS.indexOf(level)+d))]:1;$('scale').textContent=level*100+'%';$('floor').style.width=$('floor').style.height=level*100+'%'
+m.scrollLeft=cx*m.scrollWidth-m.clientWidth/2;m.scrollTop=cy*m.scrollHeight-m.clientHeight/2;showNames()}
+// Names are drawn at about 4.5 map units, so they are shown once that is readable on this screen.
+// Counts the page's own pinch zoom too, which is how people zoom on a phone.
+function showNames(){let c=$('floor').getScreenCTM();$('floor').classList.toggle('names',!!c&&c.a*(window.visualViewport?.scale||1)>=1.75)}
 const rsClass=g=>'rs-'+(g.rs||'none'),rsText=g=>g.rs==='yes'?'מגיעים '+g.rc:statusLabel(g.rs)
 function row(g){return `<button draggable="true" ondragstart="event.dataTransfer.setData('text/plain','guest:${g.id}')" class="row ${rsClass(g)}" onclick="guest(${g.id})"><span style="${style(g.k)}" class="avatar">${esc(g.n.split(/\s+/).slice(0,2).map(v=>v[0]||'').join(''))}</span><span><strong>${esc(g.n)}</strong><small>${g.s===1?'אורח אחד':g.s+' אורחים'}${g.rs?' · '+rsText(g):''}${g.note?' · '+esc(g.note==='?'?'לבירור':g.note):''}</small></span><span class="tag" style="${style(g.t?g.k:3)}">${g.t?'שולחן '+g.t:'לשיבוץ'}</span></button>`}
 const matches=(g,q,f)=>g.n.toLowerCase().includes(q)&&(!f||(f==='?'?g.note.includes('?'):f==='in'?!!g.t:f==='out'?!g.t&&g.rs!=='no':f==='none'?!g.rs:g.rs===f))
@@ -55,7 +61,7 @@ document.querySelectorAll('[data-undo]').forEach(b=>b.disabled=!undo.length);doc
 let sel=$('group').value;$('group').innerHTML='<option value="">כל הקבוצות</option>'+options(groups(),-1);$('group').value=sel
 $('map').hidden=listing;$('list').hidden=!listing;$('view').innerHTML=icon(listing?'grid':'list')+(listing?'מפה':'רשימה');$('heading').textContent=listing?'לפי שולחנות':'מפת האולם'
 $('legend').innerHTML=groups().map((n,k)=>`<span><i class="dot" style="${style(k)}"></i>${esc(n)}</span>`).join('')
-drawRows();floorPlan();drawSheet()
+drawRows();floorPlan();drawSheet();showNames()
 let html=[...state.t,...(free.length?[{id:0,n:'ללא שיבוץ',k:3,c:u}]:[])].map(t=>`<section class="card" style="${style(t.k)}"><button onclick="${t.id?'table('+t.id+')':'filterFree()'}">${t.id?'#'+t.id+' · ':''}${esc(t.n)} <b dir="ltr">${t.id?count(t):u}/${t.c}</b></button>${(t.id?at(t.id):free).map(g=>`<div class="spread"><span>${esc(g.n)} ${esc(g.note)}${g.rs?' · '+statusLabel(g.rs):''}</span><b>${seats(g)}</b></div>`).join('')}</section>`).join('')
 $('list').innerHTML=$('print').innerHTML=html
 }
@@ -65,9 +71,15 @@ function dims(t){let d=Math.min(440,Math.max(120,Math.ceil((t.c-2)/2)*30));retur
 function clamp(t){let [w,h]=dims(t);t.x=Math.max(50+w/2,Math.min(870-w/2,t.x));t.y=Math.max(48+h/2,Math.min(562-h/2,t.y))}
 function shape(t){
 let [w,h]=dims(t),v=t.r==='long',round=t.r==='round',n=count(t),[bg,fg,seat]=colors[t.k],m=Math.max(0,Math.ceil((t.c-2)/2)),l=v?h:w,b=v?w:h
-let chairs=rep(t.c,i=>{let x,y,a;if(round){a=i*360/t.c;x=0;y=-65}else if(i<2){x=(i?1:-1)*(l/2+11);y=0;a=i?90:-90}else{let j=i-2,p=j%2?Math.floor((t.c-2)/2):m;x=((Math.floor(j/2)+.5)/p-.5)*l;y=(j%2?1:-1)*(b/2+11);a=j%2?180:0}
-return `<g transform="rotate(${v?90:0}) ${round?'rotate('+a+') translate(0 -65)':'translate('+x+' '+y+') rotate('+a+')'}"><rect x="-11" y="-8" width="22" height="16" rx="5" fill="${i<n?seat:'#fff'}" stroke="${i<n?fg:'#c6bdcc'}" stroke-opacity=".6"/><path d="M-8 -4h16" stroke="white" opacity=".65" stroke-width="2"/></g>`})
-return `<g class="table" data-id="${t.id}" transform="translate(${t.x} ${t.y})" tabindex="0" role="button" aria-label="${esc(t.n)}" onkeydown="if(event.key==='Enter')table(${t.id})"><title>${esc(t.n)} · ${at(t.id).map(g=>esc(g.n)).join('، ')}</title>${chairs}<rect class="top" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${round?53:12}" stroke="${seat}" stroke-width="2" fill="${bg}" filter="url(#shadow)"/>${v?'<use href="#flower" y="-'+(h/2-25)+'"/><use href="#flower" y="'+(h/2-25)+'"/>':''}<text y="-10" fill="${fg}" font-weight="bold" font-size="${v?17:19}" direction="rtl">${esc(t.n.length>11?t.n.slice(0,10)+'…':t.n)}</text><text y="12" font-size="17" font-weight="bold" fill="${n>t.c?'#c22b40':fg}">${n} / ${t.c}</text><text y="31" font-size="13" fill="${fg}" direction="rtl">אישרו ${sum(at(t.id).filter(g=>g.rs==='yes'))}</text></g>`}
+let spots=Array.from({length:t.c},(_,i)=>{let x,y,a;if(round){a=i*360/t.c;x=65*Math.sin(a*Math.PI/180);y=-65*Math.cos(a*Math.PI/180);return {x,y,a}}
+if(i<2){x=(i?1:-1)*(l/2+11);y=0;a=i?90:-90}else{let j=i-2,p=j%2?Math.floor((t.c-2)/2):m;x=((Math.floor(j/2)+.5)/p-.5)*l;y=(j%2?1:-1)*(b/2+11);a=j%2?180:0}
+return v?{x:-y,y:x,a:a+90}:{x,y,a}})
+let names=chairNames(spots.map(p=>[p.x,p.y]),at(t.id)),wide=round?Math.min(28,130*Math.sin(Math.PI/Math.max(3,t.c))-1):28
+let chairs=spots.map(({x,y,a},i)=>`<g class="chair" transform="translate(${x} ${y}) rotate(${a})"><rect x="-11" y="-8" width="22" height="16" rx="5" fill="${i<n?seat:'#fff'}" stroke="${i<n?fg:'#c6bdcc'}" stroke-opacity=".6"/><path d="M-8 -4h16" stroke="white" opacity=".65" stroke-width="2"/></g>`).join('')
+// Labels stay upright whatever way the chair faces, and grow away from the table to stay off it.
+let labels=spots.map(({x,y},i)=>{if(!names[i])return '';let d=Math.hypot(x,y),side=round?x/d:Math.abs(x)>w/2?Math.sign(x):0,{lines,size}=fitName(names[i],wide-2,16)
+return `<g class="who" transform="translate(${x+side*(wide-16)/2} ${y})"><rect x="${-wide/2}" y="${side?-11.5:-9}" width="${wide}" height="${side?23:18}" rx="4" fill="${bg}" stroke="${fg}" stroke-width=".6"/>${lines.map((s,k)=>`<text y="${((k-(lines.length-1)/2)*1.1+.34)*size}" font-size="${size}" fill="${fg}" font-weight="bold" direction="rtl">${esc(s)}</text>`).join('')}</g>`}).join('')
+return `<g class="table" data-id="${t.id}" transform="translate(${t.x} ${t.y})" tabindex="0" role="button" aria-label="${esc(t.n)}" onkeydown="if(event.key==='Enter')table(${t.id})"><title>${esc(t.n)} · ${at(t.id).map(g=>esc(g.n)).join('، ')}</title>${chairs}<rect class="top" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${round?53:12}" stroke="${seat}" stroke-width="2" fill="${bg}" filter="url(#shadow)"/>${v?'<use href="#flower" y="-'+(h/2-25)+'"/><use href="#flower" y="'+(h/2-25)+'"/>':''}<text y="-10" fill="${fg}" font-weight="bold" font-size="${v?17:19}" direction="rtl">${esc(t.n.length>11?t.n.slice(0,10)+'…':t.n)}</text><text y="12" font-size="17" font-weight="bold" fill="${n>t.c?'#c22b40':fg}">${n} / ${t.c}</text><text y="31" font-size="13" fill="${fg}" direction="rtl">אישרו ${sum(at(t.id).filter(g=>g.rs==='yes'))}</text>${labels}</g>`}
 function floorPlan(){$('floor').innerHTML=`<defs><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dy="3" dx="0" stdDeviation="3" flood-color="#5b346b" flood-opacity=".1"/></filter><g id="flower">${rep(6,i=>'<ellipse cy="-8" rx="5" ry="8" transform="rotate('+60*i+')" fill="#ec98b6"/>')}<circle r="5" fill="#fffbdb"/></g></defs><g text-anchor="middle" font-family="Arial" fill="#766d7f" font-size="16">
 <path d="M210 26H42Q26 26 26 42V737Q26 753 42 753H878Q894 753 894 737V315M894 185V42Q894 26 878 26H324" fill="none" stroke="#cdc6d2" stroke-width="5" stroke-linecap="round"/>
 <g stroke="#a79bb4" stroke-width="2" fill="none"><path d="M210 26v50M324 26v50"/><path stroke-dasharray="4 3" d="M210 76a50 50 0 0 0 50-50M324 76a50 50 0 0 1-50-50"/></g>
@@ -186,6 +198,7 @@ $('upload').onchange=async e=>{let file=e.target.files[0],next;e.target.value=''
 // The markup uses inline handlers, which only see globals.
 Object.assign(window,{$,modal,render,drawRows,drawSheet,guest,table,assign,move,invite,copy,copyInvite,info,backup,restoreInitial,download,downloadCsv,editable,resetPositions,toggle,zoom,filterFree,chip,setView,enter,create,undoStep:()=>travel(undo,redo,'undo'),redoStep:()=>travel(redo,undo,'redo')})
 watchConnection(v=>{online=v;everOnline||=v;status()})
+addEventListener('resize',showNames);window.visualViewport?.addEventListener('resize',showNames)
 addEventListener('online',status);addEventListener('offline',status)
 addEventListener('beforeunload',e=>{if(pending)e.preventDefault()})
 addEventListener('hashchange',()=>{let id=new URLSearchParams(location.hash.slice(1)).get('plan');if(id&&id!==planId)location.reload()})

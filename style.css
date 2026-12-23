@@ -43,4 +43,7 @@ textarea{font:inherit;color:inherit;border:1px solid #e3dee7;border-radius:10px;
 .block td.act button{padding:10px 7px}.block td.st{background:var(--bg)}.block td.nm input{font-weight:bold}
 .block tfoot tr{display:flex;flex-wrap:wrap;align-items:center}.block tfoot td{background:none}
 }
-@media print{#sheet{margin:0;border:0;box-shadow:none}#sheet .tools,.tabs,.act,.block tfoot button{display:none!important}.blocks{display:block;padding:0}.block{margin-bottom:14px}body.sheet #print{display:none}}
+.who{display:none}.names .who{display:block}
+/* Zoomed in, tables fill a phone screen: a finger scrolls the map there, a tap still opens the table. */
+.names .table{touch-action:manipulation}
+@media print{.who{display:none!important}#sheet{margin:0;border:0;box-shadow:none}#sheet .tools,.tabs,.act,.block tfoot button{display:none!important}.blocks{display:block;padding:0}.block{margin-bottom:14px}body.sheet #print{display:none}}
