@@ -1,5 +1,5 @@
 import { signIn, watch, watchConnection, write } from './firebase.js';
-import { MAX_GUESTS, META, chairNames, diff, emptyState, fitName, flatten, fromBackup, fromDb, randomId, seats, statusLabel, toCsv, validId } from './model.js';
+import { MAX_GUESTS, META, chosenChairs, diff, emptyState, fitName, flatten, fromBackup, fromDb, pin, randomId, seating, seats, statusLabel, toCsv, validId } from './model.js';
 
 const $=id=>document.getElementById(id),icons={plus:'M5 12h14M12 5v14',minus:'M5 12h14',search:'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0M15 15l6 6',info:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M12 11v5M12 7v.3',save:'M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-8h10v8',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',undo:'M8 4L3 9l5 5M4 9h10q7 0 7 6t-7 6',fit:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',people:'M14 8a4 4 0 1 0-8 0 4 4 0 1 0 8 0M2 21v-2q0-4 8-4t8 4v2M17 4q6 4 0 8M19 15q4 1 3 6',check:'M4 12l5 5L20 6',chair:'M6 12V4h12v8M4 10v7h16v-7M4 13h16M6 17v4M18 17v4',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13',close:'M6 6l12 12M18 6L6 18',link:'M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l1-1',edit:'M4 20h4L20 8l-4-4L4 16zM14 6l4 4',msg:'M4 4h16v12H10l-5 4v-4H4z'}
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
@@ -69,16 +69,21 @@ function filterFree(){$('q').value=$('group').value='';$('status').value='out';d
 const plant=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="19" fill="#e6d7c5"/>${rep(13,i=>`<ellipse transform="rotate(${137*i})" cy="-${i<8?14:8}" rx="6" ry="${i<8?15:10}" fill="${['#729884','#9db7a1','#54846e','#bad0a9'][i%4]}"/>`)}</g>`
 function dims(t){let d=Math.min(440,Math.max(120,Math.ceil((t.c-2)/2)*30));return t.r==='long'?[94,d]:t.r==='round'?[106,106]:[d,82]}
 function clamp(t){let [w,h]=dims(t);t.x=Math.max(50+w/2,Math.min(870-w/2,t.x));t.y=Math.max(48+h/2,Math.min(562-h/2,t.y))}
-function shape(t){
-let [w,h]=dims(t),v=t.r==='long',round=t.r==='round',n=count(t),[bg,fg,seat]=colors[t.k],m=Math.max(0,Math.ceil((t.c-2)/2)),l=v?h:w,b=v?w:h
-let spots=Array.from({length:t.c},(_,i)=>{let x,y,a;if(round){a=i*360/t.c;x=65*Math.sin(a*Math.PI/180);y=-65*Math.cos(a*Math.PI/180);return {x,y,a}}
+// Chair centres relative to the table, with the direction each one faces.
+function spotsOf(t){let [w,h]=dims(t),v=t.r==='long',m=Math.max(0,Math.ceil((t.c-2)/2)),l=v?h:w,b=v?w:h
+return Array.from({length:t.c},(_,i)=>{let x,y,a;if(t.r==='round'){a=i*360/t.c;return {x:65*Math.sin(a*Math.PI/180),y:-65*Math.cos(a*Math.PI/180),a}}
 if(i<2){x=(i?1:-1)*(l/2+11);y=0;a=i?90:-90}else{let j=i-2,p=j%2?Math.floor((t.c-2)/2):m;x=((Math.floor(j/2)+.5)/p-.5)*l;y=(j%2?1:-1)*(b/2+11);a=j%2?180:0}
-return v?{x:-y,y:x,a:a+90}:{x,y,a}})
-let names=chairNames(spots.map(p=>[p.x,p.y]),at(t.id)),wide=round?Math.min(28,130*Math.sin(Math.PI/Math.max(3,t.c))-1):28
-let chairs=spots.map(({x,y,a},i)=>`<g class="chair" transform="translate(${x} ${y}) rotate(${a})"><rect x="-11" y="-8" width="22" height="16" rx="5" fill="${i<n?seat:'#fff'}" stroke="${i<n?fg:'#c6bdcc'}" stroke-opacity=".6"/><path d="M-8 -4h16" stroke="white" opacity=".65" stroke-width="2"/></g>`).join('')
-// Labels stay upright whatever way the chair faces, and grow away from the table to stay off it.
-let labels=spots.map(({x,y},i)=>{if(!names[i])return '';let d=Math.hypot(x,y),side=round?x/d:Math.abs(x)>w/2?Math.sign(x):0,{lines,size}=fitName(names[i],wide-2,16)
-return `<g class="who" transform="translate(${x+side*(wide-16)/2} ${y})"><rect x="${-wide/2}" y="${side?-11.5:-9}" width="${wide}" height="${side?23:18}" rx="4" fill="${bg}" stroke="${fg}" stroke-width=".6"/>${lines.map((s,k)=>`<text y="${((k-(lines.length-1)/2)*1.1+.34)*size}" font-size="${size}" fill="${fg}" font-weight="bold" direction="rtl">${esc(s)}</text>`).join('')}</g>`}).join('')
+return v?{x:-y,y:x,a:a+90}:{x,y,a}})}
+const seated=t=>seating(spotsOf(t).map(p=>[p.x,p.y]),at(t.id))
+// Name labels stay upright whatever way the chair faces, and grow away from the table to stay off it.
+function labelBoxes(t){let [w]=dims(t),round=t.r==='round',wide=round?Math.min(28,130*Math.sin(Math.PI/Math.max(3,t.c))-1):28
+return spotsOf(t).map(({x,y})=>{let side=round?x/Math.hypot(x,y):Math.abs(x)>w/2?Math.sign(x):0;return {x:x+side*(wide-16)/2,y,w:wide,h:side?23:18}})}
+function shape(t){
+let [w,h]=dims(t),v=t.r==='long',round=t.r==='round',n=count(t),[bg,fg,seat]=colors[t.k]
+let who=seated(t),boxes=labelBoxes(t)
+let chairs=spotsOf(t).map(({x,y,a},i)=>`<g class="chair" transform="translate(${x} ${y}) rotate(${a})"><rect x="-11" y="-8" width="22" height="16" rx="5" fill="${who[i]?seat:'#fff'}" stroke="${who[i]?fg:'#c6bdcc'}" stroke-opacity=".6"/><path d="M-8 -4h16" stroke="white" opacity=".65" stroke-width="2"/></g>`).join('')
+let labels=boxes.map((o,i)=>{if(!who[i])return '';let {lines,size}=fitName(who[i].n,o.w-2,16)
+return `<g class="who" data-i="${i}" transform="translate(${o.x} ${o.y})"><rect x="${-o.w/2}" y="${-o.h/2}" width="${o.w}" height="${o.h}" rx="4" fill="${bg}" stroke="${fg}" stroke-width=".6"/>${lines.map((s,k)=>`<text y="${((k-(lines.length-1)/2)*1.1+.34)*size}" font-size="${size}" fill="${fg}" font-weight="bold" direction="rtl">${esc(s)}</text>`).join('')}</g>`}).join('')
 return `<g class="table" data-id="${t.id}" transform="translate(${t.x} ${t.y})" tabindex="0" role="button" aria-label="${esc(t.n)}" onkeydown="if(event.key==='Enter')table(${t.id})"><title>${esc(t.n)} · ${at(t.id).map(g=>esc(g.n)).join('، ')}</title>${chairs}<rect class="top" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${round?53:12}" stroke="${seat}" stroke-width="2" fill="${bg}" filter="url(#shadow)"/>${v?'<use href="#flower" y="-'+(h/2-25)+'"/><use href="#flower" y="'+(h/2-25)+'"/>':''}<text y="-10" fill="${fg}" font-weight="bold" font-size="${v?17:19}" direction="rtl">${esc(t.n.length>11?t.n.slice(0,10)+'…':t.n)}</text><text y="12" font-size="17" font-weight="bold" fill="${n>t.c?'#c22b40':fg}">${n} / ${t.c}</text><text y="31" font-size="13" fill="${fg}" direction="rtl">אישרו ${sum(at(t.id).filter(g=>g.rs==='yes'))}</text>${labels}</g>`}
 function floorPlan(){$('floor').innerHTML=`<defs><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dy="3" dx="0" stdDeviation="3" flood-color="#5b346b" flood-opacity=".1"/></filter><g id="flower">${rep(6,i=>'<ellipse cy="-8" rx="5" ry="8" transform="rotate('+60*i+')" fill="#ec98b6"/>')}<circle r="5" fill="#fffbdb"/></g></defs><g text-anchor="middle" font-family="Arial" fill="#766d7f" font-size="16">
 <path d="M210 26H42Q26 26 26 42V737Q26 753 42 753H878Q894 753 894 737V315M894 185V42Q894 26 878 26H324" fill="none" stroke="#cdc6d2" stroke-width="5" stroke-linecap="round"/>
@@ -146,10 +151,40 @@ $('blocks').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!
 /* ---------- dragging ---------- */
 const floor=$('floor'),modal=$('modal')
 function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(floor.getScreenCTM().inverse())}
-floor.onpointerdown=e=>{let el=e.target.closest('.table');if(!el||e.button!==0)return;let t=by(+el.dataset.id);drag={el,t,p:point(e),copy:{...t}};floor.setPointerCapture(e.pointerId)}
-floor.onpointermove=e=>{if(!drag)return;let {el,t,p,copy}=drag,a=point(e),dx=a.x-p.x,dy=a.y-p.y;if(Math.hypot(dx,dy)<5&&!drag.moved)return;drag.moved=true;copy.x=Math.round(t.x+dx);copy.y=Math.round(t.y+dy);clamp(copy);el.setAttribute('transform','translate('+copy.x+' '+copy.y+')')}
-floor.onpointerup=()=>{if(!drag)return;let {t,moved,copy}=drag;drag=null;if(!by(t.id))return render();if(moved)change(()=>Object.assign(by(t.id),{x:copy.x,y:copy.y}));else table(t.id);render()}
-floor.onpointercancel=()=>{drag=null;render()}
+floor.onpointerdown=e=>{let el=e.target.closest('.table');if(!el||e.button!==0||drag)return;let who=e.target.closest('.who');if(who)return grabName(e,by(+el.dataset.id),who);let t=by(+el.dataset.id);drag={el,t,p:point(e),copy:{...t}};floor.setPointerCapture(e.pointerId)}
+floor.onpointermove=e=>{if(!drag)return;if(drag.name)return moveName(e);let {el,t,p,copy}=drag,a=point(e),dx=a.x-p.x,dy=a.y-p.y;if(Math.hypot(dx,dy)<5&&!drag.moved)return;drag.moved=true;copy.x=Math.round(t.x+dx);copy.y=Math.round(t.y+dy);clamp(copy);el.setAttribute('transform','translate('+copy.x+' '+copy.y+')')}
+floor.onpointerup=()=>{if(!drag)return;if(drag.name)return dropName();let {t,moved,copy}=drag;drag=null;if(!by(t.id))return render();if(moved)change(()=>Object.assign(by(t.id),{x:copy.x,y:copy.y}));else table(t.id);render()}
+floor.onpointercancel=()=>{if(drag?.name)releaseName();drag=null;render()}
+
+/* ---------- moving a name between chairs ---------- */
+// A mouse drags straight away. A finger has to hold first, because a plain swipe scrolls the map.
+function grabName(e,t,el){let i=+el.dataset.i,g=seated(t)[i];if(!g)return
+drag={name:true,t:t.id,i,g:g.id,el,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,touch:e.pointerType==='touch',armed:e.pointerType!=='touch'}
+if(drag.touch){let d=drag;d.timer=setTimeout(()=>{if(drag===d&&!d.stale){d.armed=true;navigator.vibrate?.(15);lift()}},350)}
+floor.setPointerCapture(e.pointerId)}
+function lift(){let d=drag,root=d.el.closest('.table').parentNode;d.lifted=true;d.el.style.opacity=.3
+d.mark=document.createElementNS(floor.namespaceURI,'rect');d.mark.setAttribute('class','mark');d.ghost=d.el.cloneNode(true);d.ghost.style.opacity='';d.ghost.setAttribute('class','who ghost');root.append(d.mark,d.ghost)
+let step=()=>{if(drag!==d)return;let r=$('map').getBoundingClientRect(),near=(p,a,b)=>p<a+36?-9:p>b-36?9:0,m=$('map');m.scrollLeft+=near(d.x,r.left,r.right);m.scrollTop+=near(d.y,r.top,r.bottom);trackName();requestAnimationFrame(step)};step()}
+function trackName(){let d=drag,a=point({clientX:d.x,clientY:d.y}),best=20;d.to=null
+d.ghost.setAttribute('transform',`translate(${a.x} ${a.y})`)
+for(const t of state.t)labelBoxes(t).forEach((o,i)=>{let far=Math.hypot(t.x+o.x-a.x,t.y+o.y-a.y);if(far<best){best=far;d.to={t:t.id,i,x:t.x+o.x-o.w/2,y:t.y+o.y-o.h/2,w:o.w,h:o.h}}})
+d.mark.style.display=d.to?'':'none';if(d.to)for(const [k,v] of [['x',d.to.x],['y',d.to.y],['width',d.to.w],['height',d.to.h],['rx',4]])d.mark.setAttribute(k,v)}
+function moveName(e){let d=drag;d.x=e.clientX;d.y=e.clientY;if(Math.hypot(d.x-d.x0,d.y-d.y0)<6)return;d.moved=true;if(!d.armed)d.stale=true;else if(!d.lifted)lift()}
+function releaseName(){clearTimeout(drag.timer);drag.ghost?.remove();drag.mark?.remove();drag.el.style.opacity=''}
+function dropName(){let d=drag;if(d.lifted)trackName();releaseName();drag=null
+if(!d.lifted||!d.moved){render();if(!d.lifted&&!d.moved&&by(d.t))table(d.t);return}
+let to=d.to,from=by(d.t),target=to&&by(to.t);render()
+if(!target||(to.t===d.t&&to.i===d.i))return
+// Someone else may have rearranged this table while the name was in the air.
+if(!from||seated(from)[d.i]?.id!==d.g)return toast('הסידור השתנה בינתיים. נסו שוב')
+if(target===from){change(()=>{let a=seated(by(d.t));[a[d.i],a[to.i]]=[a[to.i],a[d.i]];pin(d.t,a)});return}
+let g=guestBy(d.g);if(!fits(g,target))return
+change(()=>{let g=guestBy(d.g),a=seated(by(d.t)),b=seated(by(to.t)),free=!b[to.i];pin(d.t,a);pin(to.t,b);g.t=to.t;g.p=free?to.t+':'+to.i:''})
+if(ready)toast(g.n+(seats(g)>1?' · כל הקבוצה עברה':' · המעבר בוצע')+' לשולחן '+to.t)}
+// Once a name is held, the finger moves it and not the map.
+floor.addEventListener('touchmove',e=>{if(drag?.name&&drag.armed)e.preventDefault()},{passive:false})
+floor.addEventListener('contextmenu',e=>{if(drag?.name)e.preventDefault()})
+function autoSeat(id){change(()=>at(id).forEach(g=>g.p=''));if(ready)toast('הכיסאות סודרו מחדש לפי סדר הרשימה')}
 floor.ondragover=e=>{let el=e.target.closest('.table');if(el){e.preventDefault();el.classList.add('over')}}
 floor.ondragleave=e=>e.target.closest('.table')?.classList.remove('over')
 floor.ondrop=e=>{e.preventDefault();let value=e.dataTransfer.getData('text/plain'),el=e.target.closest('.table');if(!el||!/^guest:\d+$/.test(value))return;let g=guestBy(+value.slice(6)),t=by(+el.dataset.id);el.classList.remove('over');if(g&&g.t!==t.id&&fits(g,t)){change(()=>guestBy(g.id).t=t.id);toast('השיבוץ עודכן')}}
@@ -162,7 +197,7 @@ function actions(id){return `<div class="spread"><button class="primary">שמי�
 // Applies only what was changed in the form, so an edit made elsewhere while it was open survives.
 const values=form=>Object.fromEntries(new FormData(form))
 const changed=(a,b)=>Object.fromEntries(Object.entries(b).filter(([k,v])=>a[k]!==v))
-function guest(id,tid=0,k){let g=guestBy(id)||{id:Date.now(),n:'',s:1,k:k??by(tid)?.k??0,t:tid,note:'',rk:randomId('rsvp'),rs:'',rc:1,rm:'',ra:0},isNew=id==null
+function guest(id,tid=0,k){let g=guestBy(id)||{id:Date.now(),n:'',s:1,k:k??by(tid)?.k??0,t:tid,note:'',rk:randomId('rsvp'),p:'',rs:'',rc:1,rm:'',ra:0},isNew=id==null
 openBox(isNew?'הוספת אורחים':'עריכת אורחים',`${g.rm?`<p class="msgbox"><b>הודעה מהאורחים:</b> ${esc(g.rm)}</p>`:''}<form id="edit">${fields(g,false)}<label>שיבוץ<select name="t"><option value="0">ללא שיבוץ</option>${state.t.map(t=>`<option value="${t.id}" ${g.t===t.id?'selected':''}>#${t.id} · ${esc(t.n)} (${t.c-count(t)+(g.t===t.id?seats(g):0)} פנויים)</option>`).join('')}</select></label><div class="flex"><label>אישור הגעה<select name="rs">${['','yes','maybe','no'].map(v=>`<option value="${v}" ${g.rs===v?'selected':''}>${statusLabel(v)}</option>`).join('')}</select></label><label>כמה מגיעים<input name="rc" type="number" min="1" max="${MAX_GUESTS}" value="${g.rs==='yes'?g.rc:''}" placeholder="כולם"></label></div><label>הערה<input name="note" maxlength="300" value="${esc(g.note)}" placeholder="סימן שאלה (?) לסימון לבירור"></label>${actions(id)}</form>${isNew?'':`<p><button onclick="invite(${g.id})">${icon('link')}קישור לאישור הגעה</button></p>`}`)
 let base=values($('edit')),rc=$('edit').elements.rc,rs=$('edit').elements.rs;(rs.onchange=()=>{rc.disabled=rs.value!=='yes'})()
 base=values($('edit'))
@@ -174,10 +209,10 @@ let t=by(next.t);if((next.t!==cur.t||seats(next)>seats(cur)||isNew)&&!fits(isNew
 change(()=>{if(isNew)state.g.push(next);else Object.assign(guestBy(id),next)})}
 if(!isNew)$('remove').onclick=()=>{if(confirm('למחוק את הרשומה של '+g.n+'? גם הקישור לאישור הגעה יפסיק לעבוד.'))change(()=>state.g=state.g.filter(a=>a.id!==id))}}
 function table(id){let next=Math.max(0,...state.t.map(t=>t.id))+1,t=by(id)||{id:next,n:'שולחן '+next,k:0,c:8,x:260,y:231,r:'wide'}
-openBox(id?'שולחן '+id+' · '+count(t)+' מתוך '+t.c:'הוספת שולחן',`<form id="edit">${fields(t,true)}<label>צורה וכיוון<select name="r">${['wide','long','round'].map((r,i)=>'<option value="'+r+'" '+(r===t.r?'selected':'')+'>'+['מלבן לרוחב','מלבן לאורך','עגול'][i]+'</option>').join('')}</select></label>${actions(id)}</form>${id?'<hr style="border:1px solid #eee"><div class="spread"><b>אורחים בשולחן</b><button onclick="assign('+id+')">שיבוץ אורחים</button></div><div class="rows">'+(at(id).map(row).join('')||'אין עדיין אורחים')+'</div>':''}`)
+openBox(id?'שולחן '+id+' · '+count(t)+' מתוך '+t.c:'הוספת שולחן',`<form id="edit">${fields(t,true)}<label>צורה וכיוון<select name="r">${['wide','long','round'].map((r,i)=>'<option value="'+r+'" '+(r===t.r?'selected':'')+'>'+['מלבן לרוחב','מלבן לאורך','עגול'][i]+'</option>').join('')}</select></label>${actions(id)}</form>${id?'<hr style="border:1px solid #eee"><div class="spread"><b>אורחים בשולחן</b><button onclick="assign('+id+')">שיבוץ אורחים</button></div>'+(at(id).some(g=>chosenChairs(g).length)?'<p><button class="plain" onclick="autoSeat('+id+')">ביטול סידור הכיסאות הידני</button></p>':'')+'<div class="rows">'+(at(id).map(row).join('')||'אין עדיין אורחים')+'</div>':''}`)
 let base=values($('edit'))
 $('edit').onsubmit=e=>{e.preventDefault();let d=id?changed(base,values(e.target)):values(e.target);if(id&&!by(id)){modal.close();return toast('השולחן נמחק במכשיר אחר')}
-change(()=>{let o=id?by(id):t;if('n' in d)o.n=d.n.trim();if('size' in d)o.c=+d.size;if('k' in d)o.k=+d.k;if('r' in d)o.r=d.r;clamp(o);if(!id)state.t.push(o)});if(!id&&ready)toast('גררו את השולחן למקום הרצוי')}
+change(()=>{let o=id?by(id):t;if(id&&'r' in d&&(d.r==='round')!==(o.r==='round'))at(id).forEach(g=>g.p='');if('n' in d)o.n=d.n.trim();if('size' in d)o.c=+d.size;if('k' in d)o.k=+d.k;if('r' in d)o.r=d.r;clamp(o);if(!id)state.t.push(o)});if(!id&&ready)toast('גררו את השולחן למקום הרצוי')}
 if(id)$('remove').onclick=()=>{if(confirm('למחוק את השולחן? האורחים יישארו ברשימה ללא שיבוץ.'))change(()=>{at(id).forEach(g=>g.t=0);state.t=state.t.filter(a=>a.id!==id)})}}
 function assign(id){let t=by(id);openBox('שיבוץ · '+t.n,`<p>בחירה תעביר את כל בני הקבוצה לשולחן הזה.</p><button onclick="guest(undefined,${id})">הוספת אורח חדש</button><div class="search"><input id="find" placeholder="חיפוש ברשימה"></div><div class="rows" id="choices"></div>`);$('find').oninput=()=>{$('choices').innerHTML=state.g.filter(g=>g.t!==id&&g.n.includes($('find').value)).sort((a,b)=>!!a.t-!!b.t).map(g=>row(g).replace('onclick="guest('+g.id+')','onclick="move('+g.id+','+id+')')).join('')};$('find').oninput()}
 function move(gid,id){let g=guestBy(gid);if(!g||!fits(g,by(id)))return;change(()=>guestBy(gid).t=id);if(ready)table(id)}
@@ -186,17 +221,17 @@ function inviteText(g){let m=state.meta;return `שלום ${g.n}!\nהוזמנתם
 function invite(id){let g=guestBy(id);openBox('אישור הגעה · '+g.n,`<p>קישור אישי לרשומה הזו בלבד. מי שמקבל אותו רואה רק את השם הזה ואת פרטי האירוע, והתשובה מופיעה כאן מיד.</p><input class="linkbox" id="link" readonly value="${esc(linkFor(g))}" onclick="this.select()"><div class="flex" style="margin-top:14px;flex-wrap:wrap"><a id="wa" target="_blank" rel="noopener"><button class="primary" tabindex="-1">שליחה בוואטסאפ</button></a><button onclick="copy($('link').value)">העתקת קישור</button><button onclick="copyInvite(${id})">העתקת הזמנה מלאה</button></div>`);$('wa').href='https://wa.me/?text='+encodeURIComponent(inviteText(g))}
 async function copy(s){try{await navigator.clipboard.writeText(s);toast('הועתק')}catch{toast('ההעתקה נחסמה. סמנו את הטקסט והעתיקו ידנית')}}
 const copyInvite=id=>copy(inviteText(guestBy(id)))
-function info(){let m=state.meta,link=/^https:\/\//.test(m.link)?m.link:'';openBox('פרטי האירוע',`<form id="edit"><label>שם האירוע (מופיע בעמוד האישור)<input name="title" maxlength="200" value="${esc(m.title)}"></label><div class="flex"><label>מתי<input name="when" maxlength="100" value="${esc(m.when)}"></label><label>איפה<input name="where" maxlength="200" value="${esc(m.where)}"></label></div><div class="flex">${[0,1,2].map(i=>`<label>קבוצה ${i+1}<input name="k${i}" required maxlength="40" value="${esc(m['k'+i])}"></label>`).join('')}</div><label>הערות על האולם<textarea name="notes" rows="4" maxlength="3000">${esc(m.notes)}</textarea></label><button class="primary">שמירת שינויים</button></form>${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener">אתר האולם</a></p>`:''}<p>גררו שולחנות להזזה ולחצו לעריכה. כל משפחה עוברת יחד. לפיצול, הקטינו את מספר האורחים והוסיפו רשומה נפרדת.</p><p>אחרי אישור הגעה נספרים רק המגיעים. מי שלא מגיע מפנה את מקומו. מי שטרם ענה נספר במלואו.</p><button onclick="resetPositions()">שחזור מיקומי השולחנות בלבד</button>`)
+function info(){let m=state.meta,link=/^https:\/\//.test(m.link)?m.link:'';openBox('פרטי האירוע',`<form id="edit"><label>שם האירוע (מופיע בעמוד האישור)<input name="title" maxlength="200" value="${esc(m.title)}"></label><div class="flex"><label>מתי<input name="when" maxlength="100" value="${esc(m.when)}"></label><label>איפה<input name="where" maxlength="200" value="${esc(m.where)}"></label></div><div class="flex">${[0,1,2].map(i=>`<label>קבוצה ${i+1}<input name="k${i}" required maxlength="40" value="${esc(m['k'+i])}"></label>`).join('')}</div><label>הערות על האולם<textarea name="notes" rows="4" maxlength="3000">${esc(m.notes)}</textarea></label><button class="primary">שמירת שינויים</button></form>${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener">אתר האולם</a></p>`:''}<p>בהגדלה מופיעים השמות על הכיסאות. גררו שם לכיסא אחר כדי להזיז או להחליף. בטלפון לחצו לחיצה ארוכה על השם ואז גררו.</p><p>גררו שולחנות להזזה ולחצו לעריכה. כל משפחה עוברת יחד. לפיצול, הקטינו את מספר האורחים והוסיפו רשומה נפרדת.</p><p>אחרי אישור הגעה נספרים רק המגיעים. מי שלא מגיע מפנה את מקומו. מי שטרם ענה נספר במלואו.</p><button onclick="resetPositions()">שחזור מיקומי השולחנות בלבד</button>`)
 let base=values($('edit'));$('edit').onsubmit=e=>{e.preventDefault();let d=changed(base,values(e.target));change(()=>{for(const k in d)if(k in META)state.meta[k]=d[k].trim()||(k[0]==='k'?state.meta[k]:'')})}}
 function backup(){openBox('שיתוף וגיבוי',`<p>השינויים נשמרים אוטומטית ומופיעים בכל מכשיר שפתוח בו הקישור הפרטי.</p><p class="msgbox"><b>מי שמחזיק בקישור הזה יכול לראות ולערוך הכול.</b> שלחו אותו רק למי שעוזר בתכנון. לאורחים שולחים את הקישור האישי מתוך הגיליון.</p><div class="flex"><button class="primary" onclick="copy(location.href)">העתקת קישור לתכנון</button></div><p>גיבוי הוא עותק של הנתונים לקובץ. אפשר לטעון גם גיבוי מהגרסה הקודמת.</p><div class="flex" style="flex-wrap:wrap"><button onclick="download()">הורדת גיבוי</button><button onclick="if(editable())$('upload').click()">טעינת גיבוי</button><button onclick="downloadCsv()">ייצוא לאקסל (CSV)</button></div>${state.initial?'<p><button class="plain danger" onclick="restoreInitial()">חזרה לשולחנות ולשיבוץ המקוריים</button></p>':''}`)}
-function restoreInitial(){if(!confirm('להחזיר את השולחנות והשיבוץ להצעה המקורית? האורחים ואישורי ההגעה יישארו.'))return;let d;try{d=JSON.parse(state.initial)}catch{return}change(()=>{state.t=d.t;for(const g of state.g){let o=d.g.find(a=>a[0]===g.id);if(o)g.t=o[1];else if(!by(g.t))g.t=0}})}
+function restoreInitial(){if(!confirm('להחזיר את השולחנות והשיבוץ להצעה המקורית? האורחים ואישורי ההגעה יישארו.'))return;let d;try{d=JSON.parse(state.initial)}catch{return}change(()=>{state.t=d.t;for(const g of state.g){g.p='';let o=d.g.find(a=>a[0]===g.id);if(o)g.t=o[1];else if(!by(g.t))g.t=0}})}
 function saveFile(body,type,ext){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download='seating-'+new Date().toISOString().slice(0,16).replace(':','-')+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const download=()=>saveFile(JSON.stringify(state),'application/json','.json'),downloadCsv=()=>saveFile(toCsv(state,linkFor),'text/csv;charset=utf-8','.csv')
 $('upload').onchange=async e=>{let file=e.target.files[0],next;e.target.value='';if(!file)return;try{next=fromBackup(JSON.parse(await file.text()),state)}catch{}if(!next)return alert('הקובץ אינו גיבוי תקין');if(confirm('להחליף את התכנון הנוכחי בגיבוי?'))change(()=>state=next)}
 
 /* ---------- start ---------- */
 // The markup uses inline handlers, which only see globals.
-Object.assign(window,{$,modal,render,drawRows,drawSheet,guest,table,assign,move,invite,copy,copyInvite,info,backup,restoreInitial,download,downloadCsv,editable,resetPositions,toggle,zoom,filterFree,chip,setView,enter,create,undoStep:()=>travel(undo,redo,'undo'),redoStep:()=>travel(redo,undo,'redo')})
+Object.assign(window,{autoSeat,$,modal,render,drawRows,drawSheet,guest,table,assign,move,invite,copy,copyInvite,info,backup,restoreInitial,download,downloadCsv,editable,resetPositions,toggle,zoom,filterFree,chip,setView,enter,create,undoStep:()=>travel(undo,redo,'undo'),redoStep:()=>travel(redo,undo,'redo')})
 watchConnection(v=>{online=v;everOnline||=v;status()})
 addEventListener('resize',showNames);window.visualViewport?.addEventListener('resize',showNames)
 addEventListener('online',status);addEventListener('offline',status)

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chairNames, diff, emptyState, fitName, flatten, fromBackup, fromDb, randomId, seats, toCsv } from '../model.js';
+import { diff, emptyState, fitName, flatten, fromBackup, fromDb, pin, randomId, seating, seats, toCsv } from '../model.js';
 
 const P = 'plan-0123456789abcdef';
-const guest = (o = {}) => ({ id: 0, n: 'א', s: 4, k: 0, note: '', t: 1, rk: randomId('rsvp'), rs: '', rc: 4, rm: '', ra: 0, ...o });
+const guest = (o = {}) => ({ id: 0, n: 'א', s: 4, k: 0, note: '', t: 1, rk: randomId('rsvp'), p: '', rs: '', rc: 4, rm: '', ra: 0, ...o });
 const plan = (...g) => ({ ...emptyState(), g });
 // Behaves like the database: applies a patch to nested records, dropping nulls and empty nodes.
 function store(patch, db = {}) {
@@ -69,19 +69,40 @@ test('csv quotes and defuses formulas', () => {
   const csv = toCsv(plan(guest({ rm: '=HYPERLINK("x")' })), () => 'L');
   assert.match(csv, /"'=HYPERLINK\(""x""\)"/);
 });
+const names = (pts, guests) => seating(pts, guests).map(g => g?.n || '');
 test('chair names keep a family on neighbouring chairs and leave out people who declined', () => {
   // Chairs in the order the map fills them: both ends, then alternating sides.
   const pts = [[-70, 0], [70, 0], [-30, -50], [-30, 50], [30, -50], [30, 50]];
-  const out = chairNames(pts, [guest({ n: 'א', s: 3 }), guest({ n: 'ב', s: 2, rs: 'no' }), guest({ n: 'ג', s: 2 })]);
+  const out = names(pts, [guest({ n: 'א', s: 3 }), guest({ n: 'ב', s: 2, rs: 'no' }), guest({ n: 'ג', s: 2 })]);
   assert.equal(out.filter(n => n === 'א').length, 3);
   assert.equal(out.filter(n => n === 'ג').length, 2);
   assert.equal(out[5], '');
   const ring = [1, 5, 3, 0, 2, 4].map(i => out[i]).filter(Boolean).join('');
   assert.ok('אאאגגאאאגג'.includes(ring), ring);
-  assert.equal(chairNames(pts, [guest({ s: 9 })]).length, 6);
+  assert.equal(seating(pts, [guest({ s: 9 })]).length, 6);
 });
 test('long names wrap to three lines at most without losing words', () => {
   const { lines, size } = fitName('אבי ושלומית בן דוידוביץ הגדול', 26, 16);
   assert.ok(lines.length <= 3 && size > 2);
   assert.equal(lines.join(' '), 'אבי ושלומית בן דוידוביץ הגדול');
+});
+test('a swap stays put, survives the database, and lapses when the guest changes table', () => {
+  const pts = [[-70, 0], [70, 0], [-30, -50], [-30, 50]];
+  const s = plan(guest({ id: 1, n: 'א', s: 2, rc: 2 }), guest({ id: 2, n: 'ב', s: 1, rc: 1 }));
+  const before = seating(pts, s.g), a = [...before], j = a.findIndex(g => g.id === 2), i = a.findIndex(g => g.id === 1);
+  [a[i], a[j]] = [a[j], a[i]];
+  pin(1, a);
+  const back = load(store(flatten(s, P)));
+  assert.deepEqual(back, s);
+  assert.deepEqual(seating(pts, back.g).map(g => g?.id), a.map(g => g?.id));
+  // Someone added later takes the free chair and moves nobody.
+  assert.deepEqual(seating(pts, [guest({ id: 0, n: 'ג', s: 1 }), ...back.g]).map(g => g.id), a.map(g => g?.id ?? 0));
+  back.g[1].t = 2;
+  assert.equal(seating(pts, [back.g[1]]).findIndex(Boolean), 0);
+});
+test('two guests holding the same chair, or a chair that is gone, still all get a seat', () => {
+  const pts = [[-1, 0], [1, 0], [0, 1]];
+  const out = seating(pts, [guest({ id: 1, s: 1, p: '1:1' }), guest({ id: 2, s: 1, p: '1:1' }), guest({ id: 3, s: 1, p: '1:9' })]);
+  assert.equal(out[1].id, 1);
+  assert.deepEqual(out.map(g => g.id).sort(), [1, 2, 3]);
 });

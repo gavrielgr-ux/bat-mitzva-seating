@@ -23,8 +23,8 @@ Keep it that way: do not commit backups, guest lists or plan links.
 - The map and the sheet render from one state, so a change in either appears in the other.
 - An edit writes only the fields it changed, so people can work at the same time.
   Undo reverts those fields only, and never someone else's work.
-- Zoomed in far enough to read, every taken chair shows its guest. Places around a table follow the
-  order of the guest list; they are not chosen one by one.
+- Zoomed in far enough to read, every taken chair shows its guest. Drag a name to
+  another chair to move or swap it (press and hold on a phone). Until then, places follow the guest list.
 - After an answer, a table counts the people who are coming.
   A family that has not answered counts in full, and one that declined frees its seats.
 
