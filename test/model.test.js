@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diff, emptyState, flatten, fromBackup, fromDb, randomId, seats, toCsv } from '../model.js';
+import { chairNames, diff, emptyState, fitName, flatten, fromBackup, fromDb, randomId, seats, toCsv } from '../model.js';
 
 const P = 'plan-0123456789abcdef';
 const guest = (o = {}) => ({ id: 0, n: 'א', s: 4, k: 0, note: '', t: 1, rk: randomId('rsvp'), rs: '', rc: 4, rm: '', ra: 0, ...o });
@@ -68,4 +68,20 @@ test('a backup from the original file loads and keeps existing links and answers
 test('csv quotes and defuses formulas', () => {
   const csv = toCsv(plan(guest({ rm: '=HYPERLINK("x")' })), () => 'L');
   assert.match(csv, /"'=HYPERLINK\(""x""\)"/);
+});
+test('chair names keep a family on neighbouring chairs and leave out people who declined', () => {
+  // Chairs in the order the map fills them: both ends, then alternating sides.
+  const pts = [[-70, 0], [70, 0], [-30, -50], [-30, 50], [30, -50], [30, 50]];
+  const out = chairNames(pts, [guest({ n: 'א', s: 3 }), guest({ n: 'ב', s: 2, rs: 'no' }), guest({ n: 'ג', s: 2 })]);
+  assert.equal(out.filter(n => n === 'א').length, 3);
+  assert.equal(out.filter(n => n === 'ג').length, 2);
+  assert.equal(out[5], '');
+  const ring = [1, 5, 3, 0, 2, 4].map(i => out[i]).filter(Boolean).join('');
+  assert.ok('אאאגגאאאגג'.includes(ring), ring);
+  assert.equal(chairNames(pts, [guest({ s: 9 })]).length, 6);
+});
+test('long names wrap to three lines at most without losing words', () => {
+  const { lines, size } = fitName('אבי ושלומית בן דוידוביץ הגדול', 26, 16);
+  assert.ok(lines.length <= 3 && size > 2);
+  assert.equal(lines.join(' '), 'אבי ושלומית בן דוידוביץ הגדול');
 });

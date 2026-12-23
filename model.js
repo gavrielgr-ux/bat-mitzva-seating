@@ -125,3 +125,26 @@ export function toCsv(state, linkFor) {
     rows.push([state.meta['k' + g.k], g.n, g.s, g.t || '', LABEL[g.rs], g.rs === 'yes' ? g.rc : g.rs === 'no' ? 0 : '', g.note, g.rm, linkFor(g)]);
   return '\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n');
 }
+
+/**
+ * Who sits on each occupied chair, given the chair centres relative to the table. Names go around the
+ * table in order, so a family stays together. Returns one name per chair; people beyond the last chair are left out.
+ */
+export function chairNames(points, guests) {
+  const names = guests.flatMap(g => Array(seats(g)).fill(g.n)), out = Array(points.length).fill('');
+  const turn = p => (Math.atan2(p[1], p[0]) + 2 * Math.PI) % (2 * Math.PI);
+  points.map((p, i) => [turn(p), i]).slice(0, names.length).sort((a, b) => a[0] - b[0]).forEach(([, i], k) => { out[i] = names[k]; });
+  return out;
+}
+
+/** Breaks a name into at most three lines and picks the font size that fits them in a w × h label. */
+export function fitName(name, w, h) {
+  const words = name.trim().split(/\s+/), lines = [];
+  const most = Math.max(9, Math.ceil(name.length / 3));
+  for (const word of words) {
+    const last = lines.at(-1);
+    if (last !== undefined && (lines.length === 3 || (last + ' ' + word).length <= most)) lines[lines.length - 1] = last + ' ' + word;
+    else lines.push(word);
+  }
+  return { lines, size: Math.min(5.4, w / (Math.max(...lines.map(l => l.length)) * 0.56), h / (lines.length * 1.1)) };
+}
