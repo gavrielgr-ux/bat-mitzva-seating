@@ -5,7 +5,9 @@
 // Every edit is stored as a patch of single fields, so two people editing different things at the
 // same time do not overwrite each other.
 
-export const META = { title: 200, when: 100, where: 200, notes: 3000, link: 300, k0: 40, k1: 40, k2: 40 };
+export const META = { title: 200, name: 60, sub: 100, verse: 200, bye: 100, when: 100, time: 100, where: 200, notes: 3000, link: 300, k0: 40, k1: 40, k2: 40 };
+/** The part of the event details that guests see on their RSVP page. */
+export const INVITATION = ['title', 'name', 'sub', 'verse', 'bye', 'when', 'time', 'where'];
 export const GROUPS = ['משפחה', 'חברי המשפחה', 'חברות'];
 export const MAX_GUESTS = 170;
 const ID = /^[a-z0-9_-]{16,90}$/i;
@@ -28,7 +30,7 @@ export function defaultTables() {
 }
 
 export function emptyState() {
-  return { meta: { title: '', when: '', where: '', notes: '', link: '', k0: GROUPS[0], k1: GROUPS[1], k2: GROUPS[2] }, initial: '', g: [], t: defaultTables() };
+  return { meta: { title: '', name: '', sub: '', verse: '', bye: '', when: '', time: '', where: '', notes: '', link: '', k0: GROUPS[0], k1: GROUPS[1], k2: GROUPS[2] }, initial: '', g: [], t: defaultTables() };
 }
 
 /**
@@ -74,7 +76,8 @@ export function flatten(state, planId) {
     if (g.p) out[`${planId}/g/g${g.id}/p`] = g.p;
     // The family's own record: all that their personal link can read.
     const r = g.rk + '/';
-    Object.assign(out, { [r + 'n']: g.n, [r + 's']: g.s, [r + 'title']: state.meta.title, [r + 'when']: state.meta.when, [r + 'where']: state.meta.where });
+    Object.assign(out, { [r + 'n']: g.n, [r + 's']: g.s });
+    for (const k of INVITATION) out[r + k] = state.meta[k];
     if (g.rs) Object.assign(out, { [r + 'status']: g.rs, [r + 'count']: g.rc, [r + 'msg']: g.rm, [r + 'at']: g.ra });
   }
   return out;
