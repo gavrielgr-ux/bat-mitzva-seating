@@ -50,5 +50,7 @@ textarea{font:inherit;color:inherit;border:1px solid #ecd3dc;border-radius:10px;
 /* The invitation: paper, ribbon and lettering */
 .metric b{font-family:'Frank Ruhl Libre',serif;font-size:26px;font-variant-numeric:lining-nums;color:#8a3f5f}h1,h2,.block caption{font-family:'David Libre','Frank Ruhl Libre',serif;color:#8a3f5f}h1{font-size:29px;letter-spacing:0}h2{font-size:22px}.block caption{font-size:18px;color:var(--fg)}
 .logo{border-radius:50%;object-fit:cover}
-@media screen and (min-width:1200px){body{background:#fff1f5 url(assets/ribbon.webp) no-repeat fixed left -52px top 0/auto 100vh}#app{padding-left:max(0px,calc(18vh * .53 - 34px))}header{background:none;border:0;padding-bottom:4px}}
+@media screen{body::before{content:"";position:fixed;z-index:-1;left:0;top:0;height:100%;aspect-ratio:359/2000;background:url(assets/ribbon.webp) no-repeat 0 0/100% 100%;pointer-events:none}#app{padding-left:17vh}}
+@media screen and (min-width:821px){header{background:none;border:0;padding-bottom:4px}}
+@media screen and (max-width:820px){body::before{transform:translateX(calc(48px - 60%));clip-path:inset(0 40% 0 0)}#app{padding-left:48px}#sheet{margin:10px 6px}.blocks{padding:6px}}
 @media print{.who{display:none!important}#sheet{margin:0;border:0;box-shadow:none}#sheet .tools,.tabs,.act,.block tfoot button{display:none!important}.blocks{display:block;padding:0}.block{margin-bottom:14px}body.sheet #print{display:none}}
