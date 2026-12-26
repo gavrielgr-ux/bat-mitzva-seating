@@ -5,9 +5,9 @@
 // Every edit is stored as a patch of single fields, so two people editing different things at the
 // same time do not overwrite each other.
 
-export const META = { title: 200, name: 60, sub: 100, verse: 200, bye: 100, when: 100, time: 100, where: 200, map: 500, notes: 3000, link: 300, k0: 40, k1: 40, k2: 40 };
-/** The part of the event details that guests see on their RSVP page. */
-export const INVITATION = ['title', 'name', 'sub', 'verse', 'bye', 'when', 'time', 'where'];
+export const META = { title: 200, name: 60, sub: 100, verse: 200, bye: 100, when: 100, heb: 100, time: 100, where: 200, map: 500, notes: 3000, link: 300, art: 90, k0: 40, k1: 40, k2: 40 };
+/** The part of the event details that guests see on their RSVP page. `art` is the id of a database record holding the portrait. */
+export const INVITATION = ['title', 'name', 'sub', 'verse', 'bye', 'when', 'heb', 'time', 'where', 'art'];
 export const GROUPS = ['משפחה', 'חברי המשפחה', 'חברות'];
 export const MAX_GUESTS = 170;
 const ID = /^[a-z0-9_-]{16,90}$/i;
@@ -30,7 +30,7 @@ export function defaultTables() {
 }
 
 export function emptyState() {
-  return { meta: { title: '', name: '', sub: '', verse: '', bye: '', when: '', time: '', where: '', map: '', notes: '', link: '', k0: GROUPS[0], k1: GROUPS[1], k2: GROUPS[2] }, initial: '', g: [], t: defaultTables() };
+  return { meta: { title: '', name: '', sub: '', verse: '', bye: '', when: '', heb: '', time: '', where: '', map: '', notes: '', link: '', art: '', k0: GROUPS[0], k1: GROUPS[1], k2: GROUPS[2] }, initial: '', g: [], t: defaultTables() };
 }
 
 /**
