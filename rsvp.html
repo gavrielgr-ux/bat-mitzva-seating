@@ -37,7 +37,7 @@ label.o:has(:checked){border-color:#813951;background:#813951;color:#fff}label.o
 #done{font-family:'Open Sans',Arial,sans-serif;color:#854860;font-size:17px}#done:focus{outline:none}#done img{width:92px;height:92px;border-radius:50%;margin:16px auto 8px;display:block}
 #done.fresh img{animation:tie .7s cubic-bezier(.2,1.5,.4,1)}@keyframes tie{from{transform:scale(.3) rotate(-24deg);opacity:0}}
 #thanks{font:500 33px/1.2 'David Libre','Frank Ruhl Libre',serif;letter-spacing:-.03em;color:#813951;margin-bottom:6px}
-.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 12px}.links a,.again{display:grid;place-items:center;min-height:50px;padding:8px;border:1px solid #d9a9b6;border-radius:6px;background:#fff;color:#813951;font:600 16px/1.3 'Open Sans',Arial,sans-serif;text-decoration:none}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 12px}.links b{grid-column:1/-1;font-weight:500;margin-bottom:-4px}.links a+b{margin-top:8px}.links a,.again{display:grid;place-items:center;min-height:50px;padding:8px;border:1px solid #d9a9b6;border-radius:6px;background:#fff;color:#813951;font:600 16px/1.3 'Open Sans',Arial,sans-serif;text-decoration:none}
 .again{width:100%;border-color:transparent;background:none;text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
 #jump{position:fixed;z-index:3;inset:auto 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff9fb;border-top:1px solid #d8bcb3;transition:transform .25s}
 #jump a{display:grid;place-items:center;max-width:568px;margin:auto;text-decoration:none}#jump.away{transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
@@ -52,7 +52,7 @@ label.o:has(:checked){border-color:#813951;background:#813951;color:#fff}label.o
 <p id="inv">בואו לשמוח איתנו!</p><p id="when"></p><p id="heb"></p><p id="time"></p><p id="where"></p>
 <img class="rule s" src="assets/flourish-small.webp" alt=""><p id="bye"></p></div></main>
 <section class="reply" id="reply" aria-labelledby="who" hidden><h2 id="who"></h2>
-<div id="done" role="status" tabindex="-1" hidden><img src="assets/bow.webp" alt=""><p id="thanks"></p><p id="noted"></p><div class="links" id="links"><a id="nav" target="_blank" rel="noopener">ניווט לאולם</a><a id="cal" download="bat-mitzva.ics">הוספה ליומן</a></div><button class="again" id="again">שינוי התשובה</button></div>
+<div id="done" role="status" tabindex="-1" hidden><img src="assets/bow.webp" alt=""><p id="thanks"></p><p id="noted"></p><div class="links" id="links"><b class="nav">ניווט לאולם</b><a class="nav" id="waze" target="_blank" rel="noopener">Waze</a><a class="nav" id="gmaps" target="_blank" rel="noopener">Google Maps</a><b class="cal">הוספה ליומן</b><a class="cal" id="ics">יומן אייפון</a><a class="cal" id="gcal" target="_blank" rel="noopener">יומן Google</a></div><button class="again" id="again">שינוי התשובה</button></div>
 <form id="f"><fieldset><legend>תגיעו לחגוג איתנו?</legend><div class="pair"><label class="o"><input type="radio" name="status" value="yes" required>כן, מגיעים!</label><label class="o"><input type="radio" name="status" value="no">לא נוכל להגיע</label></div></fieldset>
 <div id="many" hidden><b id="howmany">כמה תהיו?</b><div class="step" role="group" aria-labelledby="howmany"><button type="button" id="more" aria-label="עוד אחד">+</button><output id="n"></output><button type="button" id="less" aria-label="אחד פחות">−</button></div></div>
 <label class="msg">הודעה, אלרגיות או בקשות (לא חובה)<textarea id="m" rows="2" maxlength="300"></textarea></label>
@@ -79,14 +79,22 @@ const jump = () => $('jump').classList.toggle('away', near || $('reply').hidden 
 new IntersectionObserver(([e]) => { near = e.isIntersecting; jump(); }, { rootMargin: '0px 0px -120px' }).observe($('reply'));
 // The hash holds the family's key, so the link scrolls instead of changing the address.
 $('jump').firstElementChild.onclick = e => { e.preventDefault(); $('reply').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
-// The invitation names the place as it is found in Waze.
-const mapLink = where => { const place = where.replace(/^\s*ב?(ווייז|וייז|waze)\s*:?\s*/i, ''); return place === where ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) : 'https://waze.com/ul?navigate=yes&q=' + encodeURIComponent(place); };
+// Some invitations say "in Waze:" before the place, which is not part of its name.
+const placeOf = where => encodeURIComponent(where.replace(/^\s*ב?(ווייז|וייז|waze)\s*:?\s*/i, ''));
+const showLinks = (kind, on) => document.querySelectorAll('.' + kind).forEach(e => { e.hidden = !on; });
+function navigation(v) {
+  showLinks('nav', !!v.where); if (!v.where) return;
+  $('waze').href = 'https://waze.com/ul?navigate=yes&q=' + placeOf(v.where);
+  $('gmaps').href = 'https://www.google.com/maps/search/?api=1&query=' + placeOf(v.where);
+}
 function calendar(v) {
   const d = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(v.when || ''), t = /(\d{1,2}):(\d{2})/.exec(v.time || ''), two = x => String(x).padStart(2, '0');
-  $('cal').hidden = !d || !t; if (!d || !t) return;
-  const clean = x => String(x || '').replace(/([\\;,])/g, '\\$1').replace(/\s+/g, ' ');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//rsvp//HE', 'BEGIN:VEVENT', 'UID:' + token.slice(-12) + '@rsvp', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + d[3] + two(d[2]) + two(d[1]) + 'T' + two(t[1]) + t[2] + '00', 'SUMMARY:' + clean([v.title, v.name].filter(Boolean).join(' ')), 'LOCATION:' + clean(v.where), 'END:VEVENT', 'END:VCALENDAR', ''];
-  URL.revokeObjectURL($('cal').href); $('cal').href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+  showLinks('cal', d && t); if (!d || !t) return;
+  const start = d[3] + two(d[2]) + two(d[1]) + 'T' + two(t[1]) + t[2] + '00', title = [v.title, v.name].filter(Boolean).join(' '), where = v.where || '';
+  // Only Netlify can build the calendar file, so the GitHub Pages copy asks it there.
+  const host = location.hostname.endsWith('netlify.app') ? '' : 'https://batmitzva.netlify.app';
+  $('ics').href = host + '/calendar.ics?' + new URLSearchParams({ start, title, where });
+  $('gcal').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: title, dates: start + '/' + start, ctz: 'Asia/Jerusalem', location: where });
 }
 $('f').onsubmit = async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
@@ -102,8 +110,8 @@ else signIn().then(() => watch(token, v => {
   if (typeof v?.n !== 'string') return fail('ההזמנה לא נמצאה. בקשו מהמזמינים קישור מעודכן.');
   $('load').hidden = true; $('page').hidden = $('reply').hidden = false; jump();
   for (const k of ['sub', 'when', 'heb', 'time', 'where', 'bye']) { $(k).textContent = v[k] || ''; $(k).hidden = !v[k]; }
-  if (v.where) { const a = document.createElement('a'); a.href = $('nav').href = mapLink(v.where); a.target = '_blank'; a.rel = 'noopener'; a.textContent = v.where; $('where').replaceChildren(a); }
-  $('nav').hidden = !v.where; calendar(v);
+  if (v.where) { const a = document.createElement('a'); a.href = 'https://waze.com/ul?navigate=yes&q=' + placeOf(v.where); a.target = '_blank'; a.rel = 'noopener'; a.textContent = v.where; $('where').replaceChildren(a); }
+  navigation(v); calendar(v);
   if (v.where) $('where').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1.5C6 1.5 1.5 6 1.5 12 1.5 19.500 12 32.500 12 32.500S22.500 19.500 22.500 12C22.500 6 18 1.500 12 1.500Z" fill="#f3d9bf" stroke="#b49383" stroke-width="1.600"/><circle cx="12" cy="12" r="4.500" fill="#fdecf2" stroke="#b49383" stroke-width="1.600"/></svg>');
   const comma = (v.bye || '').indexOf(','); if (comma > 0 && v.bye.slice(comma + 1).trim()) { const family = document.createElement('span'); family.textContent = v.bye.slice(comma + 1).trim(); $('bye').replaceChildren(v.bye.slice(0, comma + 1), family); }
   // The portrait lives in the database, never in this public repository.
