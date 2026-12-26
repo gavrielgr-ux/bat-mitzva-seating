@@ -37,6 +37,8 @@ They are not added to that project's `!index`, so they stay undiscoverable.
 
 ## Hosting
 
-- **GitHub Pages** (needs a public repository on a free account):
-  Settings → Pages → Deploy from a branch → `main` / root.
-- **Netlify** (works with a private repository): import the repository; `netlify.toml` is ready.
+Both of these publish `main`:
+
+- **Netlify**, `batmitzva.netlify.app`: the address guests get. It is set in `GUEST_PAGE` in `app.js`
+  and in `og:image` in `rsvp.html`; change both if the site is renamed.
+- **GitHub Pages**: the original address. Keep it on, since invitations already sent may point to it.
