@@ -1,31 +1,36 @@
-<!DOCTYPE html><html dir="rtl" lang="he"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fcecf1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>אישור הגעה</title><meta property="og:title" content="הוזמנתם לחגוג איתנו"><meta property="og:description" content="לחצו לאישור הגעה"><meta property="og:image" content="https://batmitzva.netlify.app/assets/share-lilac.jpg">
+<!DOCTYPE html><html dir="rtl" lang="he"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fdecf2"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>אישור הגעה</title><meta property="og:title" content="הוזמנתם לחגוג איתנו"><meta property="og:description" content="לחצו לאישור הגעה"><meta property="og:image" content="https://batmitzva.netlify.app/assets/share-flowers.jpg">
 <link rel="icon" href="assets/bow.webp"><link rel="preload" as="image" href="assets/ribbon.webp"><link rel="stylesheet" href="assets/fonts.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#efdfec;font:19px/1.5 'Frank Ruhl Libre',serif;color:#6b3850;font-variant-numeric:lining-nums}
-main{position:relative;max-width:600px;min-height:100vh;min-height:100dvh;margin:auto;background:#fcecf1;padding:50px 32px 50px 98px;box-shadow:0 0 50px #6b3f6a1c}
-main::before{content:'';position:absolute;inset:16px 14px 16px 78px;border:1px solid #dcbfc4;border-left:0;pointer-events:none}
+*{box-sizing:border-box}body{margin:0;background:#f9dde5;font:19px/1.5 'Frank Ruhl Libre',serif;color:#8c4359;font-variant-numeric:lining-nums}
+main{position:relative;max-width:600px;min-height:100vh;min-height:100dvh;margin:auto;background:#fdecf2;padding:76px 32px 56px 102px;box-shadow:0 0 50px #7c2f4e1c}
+/* The printed frame: three lines, with the flowers and the notch closing its corners. */
+main::before{--l:linear-gradient(#d9b9ae,#d9b9ae) no-repeat;content:'';position:absolute;inset:17px 17px 17px 78px;background:var(--l) 0 0/calc(100% - 118px) 1px,var(--l) 100% 46px/1px calc(100% - 62px),var(--l) 0 100%/calc(100% - 16px) 1px;pointer-events:none}
+.corner,.notch,.branch{position:absolute;pointer-events:none}.corner{top:0;right:0;width:140px}.notch{right:14px;bottom:14px;width:22px}
 .ribbon{direction:ltr;position:absolute;inset:0;pointer-events:none;overflow:clip}.ribbon img{position:sticky;top:0;display:block;--h:max(100vh,790px);height:var(--h);margin-left:calc(74px - var(--h)*.095)}
-#load,#page{position:relative}#page{text-align:center}p,h1,h2{margin:0}
-#verse{font-size:clamp(20px,5.6vw,25px)}#verse b{color:#97395f;font-weight:800;font-size:1.25em}
-#art{display:block;width:100%;max-width:330px;aspect-ratio:372/312;margin:14px auto 0}
-h1{font:700 clamp(38px,13.6vw,78px)/1.05 'Bona Nova',serif;color:#85395a;margin-top:12px;overflow-wrap:break-word}h1.long{font-size:clamp(32px,9vw,50px)}
-h2{font:700 clamp(27px,8.6vw,44px)/1.2 'Bona Nova',serif;color:#85395a}
-.rule{display:block;width:min(100%,290px);margin:6px auto 2px}.rule.s{width:min(76%,200px);margin:12px auto 4px}
-#inv{font-size:22px}#when{font-size:clamp(36px,11vw,54px);line-height:1.15;color:#7b3452;font-weight:500}#heb{font-weight:700}#time b{font-weight:700}
-#bye{font:700 clamp(22px,6.6vw,30px)/1.3 'Bona Nova',serif;color:#85395a}
-#who{font:700 25px/1.3 'Bona Nova',serif;color:#85395a;margin-top:44px}
+#load,#page,.card{position:relative}#page{text-align:center}.card>:not(.branch){position:relative}p,h1,h2{margin:0}
+.branch{left:-58px;bottom:-40px;width:89px}
+h1,h2,#inv,#where,#bye,#who,.go{font-family:'David Libre','Frank Ruhl Libre',serif;font-weight:500;letter-spacing:-.03em}
+#verse{font-size:clamp(20px,5.6vw,25px);color:#5d3045}#verse b{color:#ab4467;font-weight:800;font-size:1.3em}
+#art{display:block;width:100%;max-width:330px;aspect-ratio:843/840;margin:14px auto 0}
+h1{font-size:clamp(40px,23vw - 30px,84px);line-height:1.1;margin-top:10px;overflow-wrap:break-word}h1.long{font-size:clamp(32px,9vw,50px)}
+h2{font-size:clamp(28px,8.9vw,48px);line-height:1.2}
+.rule{display:block;width:min(100%,290px);margin:4px auto 0}.rule.s{width:min(76%,210px);margin:10px auto 2px}
+#inv{font-size:23px}#when{font-size:clamp(34px,10.6vw,54px);line-height:1.15;font-weight:500}#heb{font-weight:700}#time b{font-weight:700}#where{font-size:22px}
+#bye{font-size:clamp(23px,7vw,31px);line-height:1.3}
+#who{font-size:26px;line-height:1.3;margin-top:58px}
 form{display:grid;gap:18px;margin-top:14px}fieldset{border:0;padding:0;margin:0;display:grid;gap:10px;min-width:0}legend,#many b{padding:0;margin:0 auto 10px;font-size:21px;font-weight:500}
-label.o{position:relative;background:#fffafc;border:1px solid #d9bcd3;border-radius:6px;padding:13px 16px;cursor:pointer;font-weight:500}label.o input{position:absolute;opacity:0}
-label.o:has(:checked){border-color:#85395a;background:#85395a;color:white}label.o:has(:focus-visible){outline:3px solid #c39cc0;outline-offset:2px}
-.step{display:flex;align-items:center;justify-content:center;gap:18px}.step button{width:48px;height:48px;border-radius:50%;border:1px solid #c39cc0;background:#fffafc;font-size:25px;color:#85395a;cursor:pointer}.step output{font-size:38px;min-width:44px;color:#85395a}
-textarea{position:relative;font:inherit;color:inherit;width:100%;border:1px solid #d9bcd3;border-radius:6px;background:#fffafc;padding:11px 14px}textarea::placeholder{color:#846578}
-.go{position:relative;font:700 23px 'Bona Nova',serif;border:0;border-radius:6px;background:#85395a;color:white;padding:14px;cursor:pointer}button:disabled{opacity:.4;cursor:default}
-#done{position:relative;background:#fffafc;border:1px solid #b98aa9;border-radius:6px;padding:14px 16px;margin-top:16px;font-weight:500}#err{color:#b01f3f;font-weight:700}[hidden]{display:none!important}
+label.o{position:relative;background:#fffafb;border:1px solid #e3b9c4;border-radius:6px;padding:13px 16px;cursor:pointer;font-weight:500}label.o input{position:absolute;opacity:0}
+label.o:has(:checked){border-color:#8f4460;background:#8f4460;color:white}label.o:has(:focus-visible){outline:3px solid #d995aa;outline-offset:2px}
+.step{display:flex;align-items:center;justify-content:center;gap:18px}.step button{width:48px;height:48px;border-radius:50%;border:1px solid #d995aa;background:#fffafb;font-size:25px;color:#8f4460;cursor:pointer}.step output{font-size:38px;min-width:44px}
+textarea{position:relative;font:inherit;color:inherit;width:100%;border:1px solid #e3b9c4;border-radius:6px;background:#fffafb;padding:11px 14px}textarea::placeholder{color:#8e6b79}
+.go{position:relative;font-size:24px;border:0;border-radius:6px;background:#8f4460;color:white;padding:14px;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+#done{position:relative;background:#fffafb;border:1px solid #d9b9ae;border-radius:6px;padding:14px 16px;margin-top:16px;font-weight:500}#err{color:#b01f3f;font-weight:700}[hidden]{display:none!important}
+@media(max-width:359px){.branch{width:62px;left:-50px}}
 </style>
-<main><div class="ribbon" aria-hidden="true"><img src="assets/ribbon.webp" alt=""></div><div id="load" role="status"><p>טוען…</p></div>
-<div id="page" hidden><p id="verse"></p><img id="art" alt="" hidden><h1 id="name"></h1><img class="rule" src="assets/flourish.webp" alt=""><h2 id="sub"></h2>
+<main><div class="ribbon" aria-hidden="true"><img src="assets/ribbon.webp" alt=""></div><img class="corner" src="assets/corner.webp" alt=""><img class="notch" src="assets/notch.webp" alt=""><div id="load" role="status"><p>טוען…</p></div>
+<div id="page" hidden><div class="card"><img class="branch" src="assets/branch.webp" alt=""><p id="verse"></p><img id="art" alt="" hidden><h1 id="name"></h1><img class="rule" src="assets/flourish.webp" alt=""><h2 id="sub"></h2>
 <p id="inv">מוזמנים לחגוג איתי</p><p id="when"></p><p id="heb"></p><p id="time"></p><p id="where"></p>
-<img class="rule s" src="assets/flourish-small.webp" alt=""><p id="bye"></p><p id="who"></p>
+<img class="rule s" src="assets/flourish-small.webp" alt=""><p id="bye"></p></div><p id="who"></p>
 <div id="done" role="status" hidden></div>
 <form id="f"><fieldset><legend>תגיעו?</legend><label class="o"><input type="radio" name="status" value="yes" required>כן, מגיעים!</label><label class="o"><input type="radio" name="status" value="maybe">עוד לא יודעים</label><label class="o"><input type="radio" name="status" value="no">לא נוכל להגיע</label></fieldset>
 <div id="many" hidden><b>כמה תהיו?</b><div class="step"><button type="button" id="more" aria-label="עוד אחד">+</button><output id="n"></output><button type="button" id="less" aria-label="אחד פחות">−</button></div></div>
