@@ -10,7 +10,7 @@ main::before{--l:linear-gradient(#d8bcb3,#d8bcb3) no-repeat;content:'';position:
 #load,#page,.card{position:relative}#page{text-align:center}.card>*{position:relative}p,h1,h2{margin:0}
 h1,h2,#who,.go{font-family:'David Libre','Frank Ruhl Libre',serif;font-weight:500;letter-spacing:-.03em}
 #verse{font-size:clamp(20px,5.6vw,25px);color:#41333c}#verse b{color:#9f3f5d;font-weight:800;font-size:1.3em}
-#art{display:block;width:100%;max-width:330px;aspect-ratio:843/840;margin:14px auto 0}
+#art{display:block;width:100%;max-width:330px;aspect-ratio:843/840;object-fit:contain;margin:14px auto 0}
 h1{font-size:clamp(40px,23vw - 30px,84px);line-height:1.1;margin-top:10px;overflow-wrap:break-word}h1.long{font-size:clamp(32px,9vw,50px)}
 h2{font-size:clamp(28px,8.9vw,48px);line-height:1.2}
 .rule{display:block;width:min(100%,290px);margin:4px auto 0}.rule.s{width:min(76%,210px);margin:10px auto 2px}
@@ -30,7 +30,7 @@ textarea{position:relative;font:inherit;color:inherit;width:100%;border:1px soli
 <p id="inv">בואו לשמוח איתנו!</p><p id="when"></p><p id="heb"></p><p id="time"></p><p id="where"></p>
 <img class="rule s" src="assets/flourish-small.webp" alt=""><p id="bye"></p></div><p id="who"></p>
 <div id="done" role="status" hidden></div>
-<form id="f"><fieldset><legend>תגיעו?</legend><label class="o"><input type="radio" name="status" value="yes" required>כן, מגיעים!</label><label class="o"><input type="radio" name="status" value="maybe">עוד לא יודעים</label><label class="o"><input type="radio" name="status" value="no">לא נוכל להגיע</label></fieldset>
+<form id="f"><fieldset><legend>תגיעו?</legend><label class="o"><input type="radio" name="status" value="yes" required>כן, מגיעים!</label><label class="o"><input type="radio" name="status" value="no">לא נוכל להגיע</label></fieldset>
 <div id="many" hidden><b>כמה תהיו?</b><div class="step"><button type="button" id="more" aria-label="עוד אחד">+</button><output id="n"></output><button type="button" id="less" aria-label="אחד פחות">−</button></div></div>
 <textarea id="m" rows="2" maxlength="300" placeholder="הודעה, אלרגיות או בקשות (לא חובה)" aria-label="הודעה"></textarea>
 <button class="go" id="go">שליחת אישור</button><p id="err" role="alert"></p></form></div></main>
@@ -41,7 +41,7 @@ const $ = id => document.getElementById(id), token = location.hash.slice(1), fai
 let n = 1, max = 1, filled = false, art = '';
 const show = () => { $('n').textContent = n; $('more').disabled = n >= max; $('less').disabled = n <= 1; $('many').hidden = max < 2 || $('f').elements.status.value !== 'yes'; };
 $('more').onclick = () => { n++; show(); }; $('less').onclick = () => { n--; show(); }; $('f').onchange = show;
-function thanks(status, count) { $('done').hidden = false; $('done').textContent = { yes: 'איזה כיף! נתראה' + (count > 1 ? '. רשמנו ' + count + ' אורחים' : ''), maybe: 'תודה! אפשר לחזור לכאן ולעדכן', no: 'תודה שעדכנתם. נחגוג יחד בהזדמנות אחרת' }[status]; $('go').textContent = 'עדכון התשובה'; }
+function thanks(status, count) { $('done').hidden = false; $('done').textContent = { yes: 'איזה כיף! נתראה' + (count > 1 ? '. רשמנו ' + count + ' אורחים' : ''), no: 'תודה שעדכנתם. נחגוג יחד בהזדמנות אחרת' }[status]; $('go').textContent = 'עדכון התשובה'; }
 $('f').onsubmit = async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
   const status = $('f').elements.status.value, count = status === 'yes' ? n : max;
@@ -59,12 +59,12 @@ else signIn().then(() => watch(token, v => {
   if (v.where) $('where').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1.5C6 1.5 1.5 6 1.5 12 1.5 19.500 12 32.500 12 32.500S22.500 19.500 22.500 12C22.500 6 18 1.500 12 1.500Z" fill="#f3d9bf" stroke="#b49383" stroke-width="1.600"/><circle cx="12" cy="12" r="4.500" fill="#fdecf2" stroke="#b49383" stroke-width="1.600"/></svg>');
   const comma = (v.bye || '').indexOf(','); if (comma > 0 && v.bye.slice(comma + 1).trim()) { const family = document.createElement('span'); family.textContent = v.bye.slice(comma + 1).trim(); $('bye').replaceChildren(v.bye.slice(0, comma + 1), family); }
   // The portrait lives in the database, never in this public repository.
-  if (validId(v.art) && v.art.startsWith('art-') && v.art !== art) { art = v.art; $('art').hidden = false; watch(art, d => { if (/^data:image\/webp;base64,/.test(d)) $('art').src = d; else $('art').hidden = true; }, () => { $('art').hidden = true; }); }
+  if (validId(v.art) && v.art.startsWith('art-') && v.art !== art) { art = v.art; $('art').hidden = false; watch(art, d => { if (/^data:image\/(webp|png|jpeg);base64,/.test(d)) $('art').src = d; else $('art').hidden = true; }, () => { $('art').hidden = true; }); }
   $('who').textContent = 'שלום ' + v.n + ','; $('name').textContent = v.name || v.title || 'חוגגים!'; $('name').classList.toggle('long', !v.name);
   // As on the printed invitation, the first letter of every word stands out.
   $('verse').hidden = !v.verse; $('verse').replaceChildren(...String(v.verse || '').split(/([\u05d0-\u05ea][^\s]*)/).flatMap(w => { if (!/^[\u05d0-\u05ea]/.test(w)) return [w]; const b = document.createElement('b'); b.textContent = w[0]; return [b, w.slice(1)]; }));
   max = Number.isInteger(v.s) && v.s > 0 ? v.s : 1;
-  if (!filled) { filled = true; n = max; if (['yes', 'no', 'maybe'].includes(v.status)) { $('f').elements.status.value = v.status; if (v.status === 'yes' && v.count) { n = v.count; } $('m').value = v.msg || ''; thanks(v.status, v.count); } }
+  if (!filled) { filled = true; n = max; $('m').value = v.msg || ''; if (['yes', 'no'].includes(v.status)) { $('f').elements.status.value = v.status; if (v.status === 'yes' && v.count) { n = v.count; } thanks(v.status, v.count); } }
   // The organisers may have agreed to more people than were first invited.
   max = Math.max(max, n && v.status === 'yes' ? v.count || 1 : 1); n = Math.min(n, max); show();
 }, () => fail('לא הצלחנו לטעון את ההזמנה. נסו שוב.'))).catch(() => fail('אין חיבור. נסו לרענן את העמוד.'));

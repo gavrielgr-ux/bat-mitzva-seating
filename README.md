@@ -7,6 +7,7 @@ Hebrew, RTL, static, no build step.
 Names, event details and answers exist only in the database, behind unguessable links.
 Keep it that way: do not commit backups, guest lists, plan links or the portrait.
 The portrait on the invitation is its own database record (`art-<id>`), named by the event's `art` field.
+Replace it in the app, under the event details.
 
 | Path | Purpose |
 | --- | --- |
