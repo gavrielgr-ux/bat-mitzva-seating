@@ -2,12 +2,13 @@
 <link rel="icon" href="assets/bow.webp"><link rel="preload" as="image" href="assets/ribbon.webp"><link rel="stylesheet" href="assets/fonts.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6d9de;font:19px/1.5 'Frank Ruhl Libre',serif;color:#813951;font-variant-numeric:lining-nums}
-main{position:relative;max-width:600px;min-height:100vh;min-height:100dvh;margin:auto;background:#fdecf2;padding:76px 32px 56px 102px;box-shadow:0 0 50px #7c2f4e1c}
+.suite{display:grid;justify-content:center;grid-template-columns:minmax(0,600px);gap:18px;min-height:100vh;min-height:100dvh}
+main{position:relative;background:#fdecf2;padding:76px 32px 56px 102px;box-shadow:0 0 50px #7c2f4e1c}
 /* The printed frame: three lines, with the flowers and the notch closing its corners. */
 main::before{--l:linear-gradient(#d8bcb3,#d8bcb3) no-repeat;content:'';position:absolute;inset:17px 17px 17px 78px;background:var(--l) 0 0/calc(100% - 118px) 1px,var(--l) 100% 46px/1px calc(100% - 62px),var(--l) 0 100%/calc(100% - 16px) 1px;pointer-events:none}
 .corner,.notch{position:absolute;pointer-events:none}.corner{top:0;right:0;width:140px}.notch{right:14px;bottom:14px;width:22px}
 .ribbon{direction:ltr;position:absolute;inset:0;pointer-events:none;overflow:clip}.ribbon img{position:sticky;top:0;display:block;--h:max(100vh,790px);height:var(--h);margin-left:calc(74px - var(--h)*.095)}
-#load,#page,.card{position:relative}#page{text-align:center}.card>*{position:relative}p,h1,h2{margin:0}
+#load,.card{position:relative}.card,.reply{text-align:center}.card>*{position:relative}p,h1,h2{margin:0}
 h1,h2,#who,.go{font-family:'David Libre','Frank Ruhl Libre',serif;font-weight:500;letter-spacing:-.03em}
 #verse{font-size:clamp(20px,5.6vw,25px);color:#41333c}#verse b{color:#9f3f5d;font-weight:800;font-size:1.3em}
 #art{display:block;width:100%;max-width:330px;aspect-ratio:843/840;object-fit:contain;margin:14px auto 0}
@@ -16,50 +17,107 @@ h2{font-size:clamp(28px,8.9vw,48px);line-height:1.2}
 .rule{display:block;width:min(100%,290px);margin:4px auto 0}.rule.s{width:min(76%,210px);margin:10px auto 2px}
 #inv,#heb,#time,#where,#bye,form{font-family:'Open Sans',Arial,sans-serif;font-weight:500;color:#854860}#inv{font-size:20px;margin-top:4px}#when{font-size:clamp(34px,10.6vw,54px);line-height:1.15;font-weight:500;letter-spacing:-.045em}#heb,#time{font-size:18px}#where{font-size:clamp(15px,4.4vw,19px);margin-top:6px}#where svg{width:.95em;height:1.35em;vertical-align:-.3em;margin-left:.35em}
 #bye{font-size:20px;line-height:1.4}#bye span{display:block;font-size:.85em}form{font-size:17px}
-#who{font-size:26px;line-height:1.3;margin-top:58px}
-form{display:grid;gap:18px;margin-top:14px}fieldset{border:0;padding:0;margin:0;display:grid;gap:10px;min-width:0}legend,#many b{padding:0;margin:0 auto 10px;font-size:20px;font-weight:500}
-label.o{position:relative;background:#fffafb;border:1px solid #e3b9c4;border-radius:6px;padding:13px 16px;cursor:pointer;font-weight:500}label.o input{position:absolute;opacity:0}
-label.o:has(:checked){border-color:#813951;background:#813951;color:white}label.o:has(:focus-visible){outline:3px solid #d995aa;outline-offset:2px}
-.step{display:flex;align-items:center;justify-content:center;gap:18px}.step button{width:48px;height:48px;border-radius:50%;border:1px solid #d995aa;background:#fffafb;font-size:25px;color:#813951;cursor:pointer}.step output{font-size:38px;min-width:44px}
-textarea{position:relative;font:inherit;color:inherit;width:100%;border:1px solid #e3b9c4;border-radius:6px;background:#fffafb;padding:11px 14px}textarea::placeholder{color:#8e6b79}
-.go{position:relative;font-size:24px;border:0;border-radius:6px;background:#813951;color:white;padding:14px;cursor:pointer}button:disabled{opacity:.4;cursor:default}
-#done{position:relative;background:#fffafb;border:1px solid #d8bcb3;border-radius:6px;padding:14px 16px;margin-top:16px;font-weight:500}#err{color:#b01f3f;font-weight:700}[hidden]{display:none!important}
+#where a{color:inherit;text-decoration-color:#c5a091;text-underline-offset:.3em;text-decoration-thickness:1px}
+/* The portrait is drawn once, from the hair down. */
+#art.drawn{-webkit-mask:linear-gradient(#000 45%,#0000 55%) 0 0/100% 220%;mask:linear-gradient(#000 45%,#0000 55%) 0 0/100% 220%;animation:draw 2.2s .15s cubic-bezier(.45,.05,.4,1) backwards}
+@keyframes draw{from{-webkit-mask-position:0 100%;mask-position:0 100%}}
+/* The reply card that comes in the envelope with the invitation. */
+.reply{position:relative;align-self:start;background:#fff9fb;padding:44px 34px 38px;box-shadow:0 0 50px #7c2f4e1c;scroll-margin-top:12px}
+.reply::before{content:'';position:absolute;inset:13px;border:1px solid #d8bcb3;pointer-events:none}
+.reply>*{position:relative}
+#who{font-size:31px;line-height:1.2}
+form{display:grid;gap:22px;margin-top:10px}fieldset{border:0;padding:0;margin:0;min-width:0}legend,#many b{display:block;padding:0;margin:0 auto 14px;font-size:19px;font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.o{position:relative;display:grid;place-items:center;min-height:74px;padding:10px 6px;background:#fff;border:1px solid #d9a9b6;border-radius:6px;cursor:pointer;font-weight:600;transition:background .18s,color .18s}label.o input{position:absolute;inset:0;opacity:0;cursor:pointer}
+label.o:has(:checked){border-color:#813951;background:#813951;color:#fff}label.o:has(:focus-visible),:focus-visible{outline:3px solid #cf7d95;outline-offset:2px}
+.step{display:flex;align-items:center;justify-content:center;gap:20px}.step button{width:52px;height:52px;border-radius:50%;border:1px solid #d9a9b6;background:#fff;font-size:25px;color:#813951;cursor:pointer}.step output{font:500 50px/1 'Frank Ruhl Libre',serif;color:#813951;min-width:58px}
+.msg{display:grid;gap:7px;text-align:right;font-size:15.5px}textarea{font:inherit;font-size:17px;color:#41333c;width:100%;border:1px solid #d9a9b6;border-radius:6px;background:#fff;padding:11px 14px;resize:vertical}
+.go{font-size:25px;border:0;border-radius:6px;background:#813951;color:#fff;padding:13px;min-height:58px;cursor:pointer}.go:hover{background:#6c2f44}button:disabled{opacity:.4;cursor:default}
+#err{color:#b0182a;font-weight:700}#err:empty{display:none}
+#done{font-family:'Open Sans',Arial,sans-serif;color:#854860;font-size:17px}#done:focus{outline:none}#done img{width:92px;height:92px;border-radius:50%;margin:16px auto 8px;display:block}
+#done.fresh img{animation:tie .7s cubic-bezier(.2,1.5,.4,1)}@keyframes tie{from{transform:scale(.3) rotate(-24deg);opacity:0}}
+#thanks{font:500 33px/1.2 'David Libre','Frank Ruhl Libre',serif;letter-spacing:-.03em;color:#813951;margin-bottom:6px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 12px}.links b{grid-column:1/-1;font-weight:500;margin-bottom:-4px}.links a+b{margin-top:8px}.links a,.again{display:grid;place-items:center;min-height:50px;padding:8px;border:1px solid #d9a9b6;border-radius:6px;background:#fff;color:#813951;font:600 16px/1.3 'Open Sans',Arial,sans-serif;text-decoration:none}
+.links a{display:flex;align-items:center;justify-content:center;gap:9px}.links svg{width:26px;height:26px;flex:none}
+.again{width:100%;border-color:transparent;background:none;text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
+#jump{position:fixed;z-index:3;inset:auto 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff9fb;border-top:1px solid #d8bcb3;transition:transform .25s}
+#jump a{display:grid;place-items:center;max-width:568px;margin:auto;text-decoration:none}#jump.away{transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+@media(min-width:1060px){body{display:grid}.suite{grid-template-columns:600px 390px;gap:34px;padding:0 20px}.suite:has(.reply[hidden]){grid-template-columns:600px}.reply{position:sticky;top:max(20px,50vh - 330px)}#jump{display:none}}
+@media(max-width:1059px){.suite:not(:has(.reply[hidden])){padding-bottom:18px}.suite{min-height:0}}
+@media(max-width:360px){.reply{padding-inline:26px}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<main><div class="ribbon" aria-hidden="true"><img src="assets/ribbon.webp" alt=""></div><img class="corner" src="assets/corner.webp" alt=""><img class="notch" src="assets/notch.webp" alt=""><div id="load" role="status"><p>טוען…</p></div>
-<div id="page" hidden><div class="card"><p id="verse"></p><img id="art" alt="" hidden><h1 id="name"></h1><img class="rule" src="assets/flourish.webp" alt=""><h2 id="sub"></h2>
+<div class="suite"><main><div class="ribbon" aria-hidden="true"><img src="assets/ribbon.webp" alt=""></div><img class="corner" src="assets/corner.webp" alt=""><img class="notch" src="assets/notch.webp" alt=""><div id="load" role="status"><p>טוען…</p></div>
+<div class="card" id="page" hidden><p id="verse"></p><img id="art" alt="" hidden><h1 id="name"></h1><img class="rule" src="assets/flourish.webp" alt=""><h2 id="sub"></h2>
 <p id="inv">בואו לשמוח איתנו!</p><p id="when"></p><p id="heb"></p><p id="time"></p><p id="where"></p>
-<img class="rule s" src="assets/flourish-small.webp" alt=""><p id="bye"></p></div><p id="who"></p>
-<div id="done" role="status" hidden></div>
-<form id="f"><fieldset><legend>תגיעו?</legend><label class="o"><input type="radio" name="status" value="yes" required>כן, מגיעים!</label><label class="o"><input type="radio" name="status" value="no">לא נוכל להגיע</label></fieldset>
-<div id="many" hidden><b>כמה תהיו?</b><div class="step"><button type="button" id="more" aria-label="עוד אחד">+</button><output id="n"></output><button type="button" id="less" aria-label="אחד פחות">−</button></div></div>
-<textarea id="m" rows="2" maxlength="300" placeholder="הודעה, אלרגיות או בקשות (לא חובה)" aria-label="הודעה"></textarea>
-<button class="go" id="go">שליחת אישור</button><p id="err" role="alert"></p></form></div></main>
+<img class="rule s" src="assets/flourish-small.webp" alt=""><p id="bye"></p></div></main>
+<section class="reply" id="reply" aria-labelledby="who" hidden><h2 id="who"></h2>
+<div id="done" role="status" tabindex="-1" hidden><img src="assets/bow.webp" alt=""><p id="thanks"></p><p id="noted"></p><div class="links" id="links"><b class="nav">ניווט לאולם</b><a class="nav" id="waze" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3cf" d="M13.218 0m0 1.217c2.558 0 4.967.994 6.78 2.807a9.53 9.53 0 0 1 2.807 6.78A9.53 9.53 0 0 1 20 17.585a9.65 9.65 0 0 1-6.78 2.807h-2.46a3.01 3.01 0 0 0-2.93-2.41a3.03 3.03 0 0 0-2.534 1.367v.024a9 9 0 0 1-2.41-1.788c-.844-.844-1.316-1.614-1.515-2.11a2.86 2.86 0 0 0 1.441-.846a2.96 2.96 0 0 0 .795-2.036v-1.789c0-2.11.696-4.197 2.012-5.861c1.863-2.385 4.62-3.726 7.6-3.726z"/><path fill="#17232b" d="M13.218 0C9.915 0 6.835 1.49 4.723 4.148c-1.515 1.913-2.31 4.272-2.31 6.706v1.739c0 .894-.62 1.738-1.862 1.813c-.298.025-.547.224-.547.522c-.05.82.82 2.31 2.012 3.502c.82.844 1.788 1.515 2.832 2.036a3 3 0 0 0 2.955 3.528a2.966 2.966 0 0 0 2.931-2.385h2.509c.323 1.689 2.086 2.856 3.974 2.21c1.64-.546 2.36-2.409 1.763-3.924a13 13 0 0 0 1.838-1.465a10.73 10.73 0 0 0 3.18-7.65c0-2.882-1.118-5.589-3.155-7.625A10.9 10.9 0 0 0 13.218 0m0 1.217c2.558 0 4.967.994 6.78 2.807a9.53 9.53 0 0 1 2.807 6.78A9.53 9.53 0 0 1 20 17.585a9.65 9.65 0 0 1-6.78 2.807h-2.46a3.01 3.01 0 0 0-2.93-2.41a3.03 3.03 0 0 0-2.534 1.367v.024a9 9 0 0 1-2.41-1.788c-.844-.844-1.316-1.614-1.515-2.11a2.86 2.86 0 0 0 1.441-.846a2.96 2.96 0 0 0 .795-2.036v-1.789c0-2.11.696-4.197 2.012-5.861c1.863-2.385 4.62-3.726 7.6-3.726zm-2.41 5.986a1.19 1.19 0 0 0-1.191 1.192a1.19 1.19 0 0 0 1.192 1.193A1.19 1.19 0 0 0 12 8.395a1.19 1.19 0 0 0-1.192-1.192m7.204 0a1.19 1.19 0 0 0-1.192 1.192a1.19 1.19 0 0 0 1.192 1.193a1.19 1.19 0 0 0 1.192-1.193a1.19 1.19 0 0 0-1.192-1.192m-7.377 4.769a.596.596 0 0 0-.546.845a4.81 4.81 0 0 0 4.346 2.757a4.77 4.77 0 0 0 4.347-2.757a.596.596 0 0 0-.547-.845h-.025a.56.56 0 0 0-.521.348a3.59 3.59 0 0 1-3.254 2.061a3.59 3.59 0 0 1-3.254-2.061a.64.64 0 0 0-.546-.348"/></svg>Waze</a><a class="nav" id="gmaps" target="_blank" rel="noopener"><svg viewBox="0 0 256 367" aria-hidden="true"><path fill="#34a853" d="M70.585 271.865a371 371 0 0 1 28.911 42.642c7.374 13.982 10.448 23.463 15.837 40.31c3.305 9.308 6.292 12.086 12.714 12.086c6.998 0 10.173-4.726 12.626-12.035c5.094-15.91 9.091-28.052 15.397-39.525c12.374-22.15 27.75-41.833 42.858-60.75c4.09-5.354 30.534-36.545 42.439-61.156c0 0 14.632-27.035 14.632-64.792c0-35.318-14.43-59.813-14.43-59.813l-41.545 11.126l-25.23 66.451l-6.242 9.163l-1.248 1.66l-1.66 2.078l-2.914 3.319l-4.164 4.163l-22.467 18.304l-56.17 32.432z"/><path fill="#fbbc04" d="M12.612 188.892c13.709 31.313 40.145 58.839 58.031 82.995l95.001-112.534s-13.384 17.504-37.662 17.504c-27.043 0-48.89-21.595-48.89-48.825c0-18.673 11.234-31.501 11.234-31.501l-64.489 17.28z"/><path fill="#4285f4" d="M166.705 5.787c31.552 10.173 58.558 31.53 74.893 63.023l-75.925 90.478s11.234-13.06 11.234-31.617c0-27.864-23.463-48.68-48.81-48.68c-23.969 0-37.735 17.475-37.735 17.475v-57z"/><path fill="#1a73e8" d="M30.015 45.765C48.86 23.218 82.02 0 127.736 0c22.18 0 38.89 5.823 38.89 5.823L90.29 96.516H36.205z"/><path fill="#ea4335" d="M12.612 188.892S0 164.194 0 128.414c0-33.817 13.146-63.377 30.015-82.649l60.318 50.759z"/></svg>Google Maps</a><b class="cal">הוספה ליומן</b><a class="cal" id="ics"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="11" fill="#fff" stroke="#d5cdd0" stroke-width="1.5"/><g text-anchor="middle" font-family="-apple-system,Arial,sans-serif" direction="rtl"><text id="weekday" x="24" y="15" font-size="10.500" font-weight="700" fill="#ff3b30"></text><text id="day" x="24" y="40" font-size="27" fill="#1c1c1e"></text></g></svg>יומן אייפון</a><a class="cal" id="gcal" target="_blank" rel="noopener"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#fff" d="M195.368 60.632H60.632v134.736h134.736z"/><path fill="#ea4335" d="M195.368 256L256 195.368l-30.316-5.172l-30.316 5.172l-5.533 27.73z"/><path fill="#188038" d="M0 195.368v40.421C0 246.956 9.044 256 20.21 256h40.422l6.225-30.316l-6.225-30.316l-33.033-5.172z"/><path fill="#1967d2" d="M256 60.632V20.21C256 9.044 246.956 0 235.79 0h-40.422q-5.532 22.554-5.533 33.196q0 10.641 5.533 27.436q20.115 5.76 30.316 5.76T256 60.631"/><path fill="#fbbc04" d="M256 60.632h-60.632v134.736H256z"/><path fill="#34a853" d="M195.368 195.368H60.632V256h134.736z"/><path fill="#4285f4" d="M195.368 0H20.211C9.044 0 0 9.044 0 20.21v175.158h60.632V60.632h134.736z"/><path fill="#4285f4" d="M88.27 165.154c-5.036-3.402-8.523-8.37-10.426-14.94l11.689-4.816q1.59 6.063 5.558 9.398c2.627 2.223 5.827 3.318 9.566 3.318q5.734 0 9.852-3.487c2.746-2.324 4.127-5.288 4.127-8.875q0-5.508-4.345-8.994c-2.897-2.324-6.535-3.486-10.88-3.486h-6.754v-11.57h6.063q5.608 0 9.448-3.033c2.56-2.02 3.84-4.783 3.84-8.303c0-3.132-1.145-5.625-3.435-7.494c-2.29-1.87-5.188-2.813-8.708-2.813c-3.436 0-6.164.91-8.185 2.745a16.1 16.1 0 0 0-4.413 6.754l-11.57-4.817c1.532-4.345 4.345-8.185 8.471-11.503s9.398-4.985 15.798-4.985c4.733 0 8.994.91 12.767 2.745c3.772 1.836 6.736 4.379 8.875 7.613c2.14 3.25 3.2 6.888 3.2 10.93c0 4.126-.993 7.613-2.98 10.476s-4.43 5.052-7.327 6.585v.69a22.25 22.25 0 0 1 9.398 7.327c2.442 3.284 3.672 7.208 3.672 11.79c0 4.58-1.163 8.673-3.487 12.26c-2.324 3.588-5.54 6.417-9.617 8.472c-4.092 2.055-8.69 3.1-13.793 3.1c-5.912.016-11.369-1.685-16.405-5.087m71.797-58.005l-12.833 9.28l-6.417-9.734l23.023-16.607h8.825v78.333h-12.598z"/></svg>יומן Google</a></div><button class="again" id="again">שינוי התשובה</button></div>
+<form id="f"><fieldset><legend>תגיעו לחגוג איתנו?</legend><div class="pair"><label class="o"><input type="radio" name="status" value="yes" required>כן, מגיעים!</label><label class="o"><input type="radio" name="status" value="no">לא נוכל להגיע</label></div></fieldset>
+<div id="many" hidden><b id="howmany">כמה תהיו?</b><div class="step" role="group" aria-labelledby="howmany"><button type="button" id="more" aria-label="עוד אחד">+</button><output id="n"></output><button type="button" id="less" aria-label="אחד פחות">−</button></div></div>
+<label class="msg">הודעה, אלרגיות או בקשות (לא חובה)<textarea id="m" rows="2" maxlength="300"></textarea></label>
+<button class="go" id="go">שליחת התשובה</button><p id="err" role="alert"></p></form></section></div>
+<div id="jump" class="away"><a class="go" href="#reply">לאישור הגעה</a></div>
 <script type="module">
 import { signIn, watch, write } from './firebase.js';
 import { validId } from './model.js';
-const $ = id => document.getElementById(id), token = location.hash.slice(1), fail = t => { $('load').hidden = false; $('page').hidden = true; $('load').textContent = t; };
+const $ = id => document.getElementById(id), token = location.hash.slice(1), fail = t => { $('load').hidden = false; $('page').hidden = $('reply').hidden = true; $('jump').classList.add('away'); $('load').textContent = t; };
 let n = 1, max = 1, filled = false, art = '';
 const show = () => { $('n').textContent = n; $('more').disabled = n >= max; $('less').disabled = n <= 1; $('many').hidden = max < 2 || $('f').elements.status.value !== 'yes'; };
 $('more').onclick = () => { n++; show(); }; $('less').onclick = () => { n--; show(); }; $('f').onchange = show;
-function thanks(status, count) { $('done').hidden = false; $('done').textContent = { yes: 'איזה כיף! נתראה' + (count > 1 ? '. רשמנו ' + count + ' אורחים' : ''), no: 'תודה שעדכנתם. נחגוג יחד בהזדמנות אחרת' }[status]; $('go').textContent = 'עדכון התשובה'; }
+function thanks(status, count, fresh) {
+  const yes = status === 'yes';
+  $('f').hidden = true; $('done').hidden = false; $('links').hidden = !yes; $('done').classList.toggle('fresh', !!fresh);
+  $('thanks').textContent = yes ? 'איזה כיף! נתראה' : 'תודה שעדכנתם';
+  $('noted').textContent = yes ? (count > 1 ? 'רשמנו ' + count + ' אורחים' : 'רשמנו אורח אחד') : 'נחגוג יחד בהזדמנות אחרת';
+  jump();
+}
+$('again').onclick = () => { $('done').hidden = true; $('f').hidden = false; $('f').elements.status.value === 'yes' ? $('f').querySelector('input').focus() : $('f').querySelector('[value=no]').focus(); };
+// On a phone the reply card is below the invitation, so a button leads to it until it is in view.
+let near = false;
+const jump = () => $('jump').classList.toggle('away', near || $('reply').hidden || !$('done').hidden);
+new IntersectionObserver(([e]) => { near = e.isIntersecting; jump(); }, { rootMargin: '0px 0px -120px' }).observe($('reply'));
+// The hash holds the family's key, so the link scrolls instead of changing the address.
+$('jump').firstElementChild.onclick = e => { e.preventDefault(); $('reply').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+// Some invitations say "in Waze:" before the place, which is not part of its name.
+const placeOf = where => encodeURIComponent(where.replace(/^\s*ב?(ווייז|וייז|waze)\s*:?\s*/i, ''));
+const showLinks = (kind, on) => document.querySelectorAll('.' + kind).forEach(e => { e.hidden = !on; });
+function navigation(v) {
+  showLinks('nav', !!v.where); if (!v.where) return;
+  $('waze').href = 'https://waze.com/ul?navigate=yes&q=' + placeOf(v.where);
+  $('gmaps').href = 'https://www.google.com/maps/search/?api=1&query=' + placeOf(v.where);
+}
+function calendar(v) {
+  const d = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(v.when || ''), t = /(\d{1,2}):(\d{2})/.exec(v.time || ''), two = x => String(x).padStart(2, '0');
+  showLinks('cal', d && t); if (!d || !t) return;
+  const start = d[3] + two(d[2]) + two(d[1]) + 'T' + two(t[1]) + t[2] + '00', title = [v.title, v.name].filter(Boolean).join(' '), where = v.where || '';
+  $('day').textContent = +d[1]; $('weekday').textContent = new Date(d[3], d[2] - 1, d[1]).toLocaleDateString('he', { weekday: 'short' });
+  // Only Netlify can build the calendar file, so the GitHub Pages copy asks it there.
+  const host = location.hostname.endsWith('netlify.app') ? '' : 'https://batmitzva.netlify.app';
+  $('ics').href = host + '/calendar.ics?' + new URLSearchParams({ start, title, where });
+  $('gcal').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: title, dates: start + '/' + start, ctz: 'Asia/Jerusalem', location: where });
+}
 $('f').onsubmit = async e => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
   const status = $('f').elements.status.value, count = status === 'yes' ? n : max;
   // Without a connection the database holds a write back silently, so give up waiting and say so.
   const late = new Promise((_, no) => setTimeout(no, 12000));
-  try { await Promise.race([write({ [token + '/status']: status, [token + '/count']: count, [token + '/msg']: $('m').value.trim(), [token + '/at']: Date.now() }), late]); thanks(status, count); $('done').scrollIntoView({ block: 'center' }); }
+  try { await Promise.race([write({ [token + '/status']: status, [token + '/count']: count, [token + '/msg']: $('m').value.trim(), [token + '/at']: Date.now() }), late]); thanks(status, count, true); $('reply').scrollIntoView({ block: 'nearest' }); $('done').focus({ preventScroll: true }); }
   catch { $('err').textContent = 'התשובה עדיין לא נשלחה. בדקו את החיבור ונסו שוב.'; }
   $('go').disabled = false;
 };
 if (!validId(token) || !token.startsWith('rsvp-')) fail('הקישור לא שלם. בקשו מהמזמינים לשלוח אותו שוב.');
 else signIn().then(() => watch(token, v => {
   if (typeof v?.n !== 'string') return fail('ההזמנה לא נמצאה. בקשו מהמזמינים קישור מעודכן.');
-  $('load').hidden = true; $('page').hidden = false;
+  $('load').hidden = true; $('page').hidden = $('reply').hidden = false; jump();
   for (const k of ['sub', 'when', 'heb', 'time', 'where', 'bye']) { $(k).textContent = v[k] || ''; $(k).hidden = !v[k]; }
+  if (v.where) { const a = document.createElement('a'); a.href = 'https://waze.com/ul?navigate=yes&q=' + placeOf(v.where); a.target = '_blank'; a.rel = 'noopener'; a.textContent = v.where; $('where').replaceChildren(a); }
+  navigation(v); calendar(v);
   if (v.where) $('where').insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 1.5C6 1.5 1.5 6 1.5 12 1.5 19.500 12 32.500 12 32.500S22.500 19.500 22.500 12C22.500 6 18 1.500 12 1.500Z" fill="#f3d9bf" stroke="#b49383" stroke-width="1.600"/><circle cx="12" cy="12" r="4.500" fill="#fdecf2" stroke="#b49383" stroke-width="1.600"/></svg>');
   const comma = (v.bye || '').indexOf(','); if (comma > 0 && v.bye.slice(comma + 1).trim()) { const family = document.createElement('span'); family.textContent = v.bye.slice(comma + 1).trim(); $('bye').replaceChildren(v.bye.slice(0, comma + 1), family); }
   // The portrait lives in the database, never in this public repository.
-  if (validId(v.art) && v.art.startsWith('art-') && v.art !== art) { art = v.art; $('art').hidden = false; watch(art, d => { if (/^data:image\/(webp|png|jpeg);base64,/.test(d)) $('art').src = d; else $('art').hidden = true; }, () => { $('art').hidden = true; }); }
+  if (validId(v.art) && v.art.startsWith('art-') && v.art !== art) { art = v.art; $('art').hidden = false; watch(art, d => { if (/^data:image\/(webp|png|jpeg);base64,/.test(d)) { $('art').src = d; $('art').classList.add('drawn'); } else $('art').hidden = true; }, () => { $('art').hidden = true; }); }
   $('who').textContent = 'שלום ' + v.n + ','; $('name').textContent = v.name || v.title || 'חוגגים!'; $('name').classList.toggle('long', !v.name);
   // As on the printed invitation, the first letter of every word stands out.
   $('verse').hidden = !v.verse; $('verse').replaceChildren(...String(v.verse || '').split(/([\u05d0-\u05ea][^\s]*)/).flatMap(w => { if (!/^[\u05d0-\u05ea]/.test(w)) return [w]; const b = document.createElement('b'); b.textContent = w[0]; return [b, w.slice(1)]; }));

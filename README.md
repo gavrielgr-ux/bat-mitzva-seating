@@ -15,6 +15,7 @@ Replace it in the app, under the event details.
 | `rsvp.html` | The page a family opens from its personal link |
 | `model.js` | Pure data model: validation, patches, backup import, CSV |
 | `firebase.js` | Database connection |
+| `netlify/functions/calendar.mjs` | Serves the event as a calendar file. Runs on Netlify only |
 | `test/` | `npm test` |
 
 ## How it works
